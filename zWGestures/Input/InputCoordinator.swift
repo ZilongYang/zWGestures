@@ -374,8 +374,20 @@ final class InputCoordinator: @unchecked Sendable {
             Log.recog.notice("""
                 笔画 #\(number, privacy: .public) 事件线（ms,x,y,到达延迟ms）：\(timeline, privacy: .public)
                 """)
+            if let window = worstGapWindow() {
+                let cursor = cursorTimelineDump(
+                    windowStart: window.start - 0.03,
+                    windowEnd: window.end + 0.03
+                )
+                if !cursor.isEmpty {
+                    Log.recog.notice("""
+                        笔画 #\(number, privacy: .public) 光标线（ms,x,y，同一空档窗口）：\(cursor, privacy: .public)
+                        """)
+                }
+            }
         }
         trailTimeline.removeAll(keepingCapacity: true)
+        cursorTimeline.removeAll(keepingCapacity: true)
 
         record(match, nearest: nearest, candidate: candidate, resolved: resolved)
         publishCompletion(candidate, name: match?.intent.name)
@@ -657,6 +669,16 @@ final class InputCoordinator: @unchecked Sendable {
     private var trailTimeline: [(timestamp: TimeInterval, point: CGPoint, arrivalDelay: TimeInterval)] = []
     /// Tap-thread confined: arrival time of the press that started the current stroke.
     private var pressArrival: TimeInterval = 0
+    /// Tap-thread confined: the state the previous event left the engine in, so a new press can be
+    /// told apart from a continuation of the same one.
+    private var lastTimelineState: EngineState = .idle
+    /// Tap-thread confined: where the **system cursor** was, sampled by the heartbeat while a stroke
+    /// is in flight. This is the decisive measurement: if the cursor glides through a gap, the
+    /// window server knew about the motion and our tap did not get the events; if it stands still
+    /// and then jumps, the reports themselves were batched upstream of us.
+    private var cursorTimeline: [(timestamp: TimeInterval, point: CGPoint)] = []
+    /// Tap-thread confined: whether a press/stroke is in flight (drives the cursor sampling).
+    private var strokeInFlight = false
     /// Tap-thread confined: heartbeat gap and slowest callback inside the current stroke — together
     /// they answer "was our thread even running while the events were missing".
     private var maxHeartbeatGap: TimeInterval = 0
@@ -731,28 +753,74 @@ final class InputCoordinator: @unchecked Sendable {
         let now = MonotonicClock.now
         maxHeartbeatGap = max(maxHeartbeatGap, now - lastHeartbeatAt)
         lastHeartbeatAt = now
+        guard strokeInFlight, cursorTimeline.count < 200 else { return }
+        guard let location = CGEvent(source: nil)?.location else { return }
+        cursorTimeline.append((timestamp: now, point: location))
     }
 
     /// Keeps the per-event timeline of the stroke in flight; cleared when a stroke ends.
     private func recordDiagnosticTimeline(_ event: PointerEvent, state: EngineState) {
+        strokeInFlight = {
+            switch state {
+            case .pending, .drawing: true
+            case .idle, .passthrough: false
+            }
+        }()
         switch state {
         case .pending:
+            // 一次「按下」开始：上一次没成手势的残留（普通点击/起始超时）在这里清掉，
+            // 否则时间线会把两次不相关的动作连成一条假的 577pt 大空档。
+            var continuingPress = false
+            if case .pending = lastTimelineState { continuingPress = true }
+            if !trailTimeline.isEmpty, !continuingPress {
+                trailTimeline.removeAll(keepingCapacity: true)
+            }
             if trailTimeline.isEmpty {
                 pressArrival = event.timestamp
                 maxHeartbeatGap = 0
                 maxCallbackDuration = 0
+                cursorTimeline.removeAll(keepingCapacity: true)
             }
         case .drawing:
             break
         default:
+            // 手势结束（成功或超时成为普通点击）：丢掉时间线，等下一次按下重新开始。
+            trailTimeline.removeAll(keepingCapacity: true)
+            lastTimelineState = state
             return
         }
+        lastTimelineState = state
         guard trailTimeline.count < 600 else { return }
         trailTimeline.append((
             timestamp: event.timestamp,
             point: event.location,
             arrivalDelay: event.timestamp - (event.sourceTimestamp ?? event.timestamp)
         ))
+    }
+
+    /// The system cursor around the largest gap, as `ms,x,y` from the same origin as `timelineDump`.
+    private func cursorTimelineDump(windowStart: TimeInterval, windowEnd: TimeInterval) -> String {
+        let samples = cursorTimeline.filter { $0.timestamp >= windowStart && $0.timestamp <= windowEnd }
+        guard let first = samples.first, samples.count > 2 else { return "" }
+        return samples.map { sample in
+            "\(Int((sample.timestamp - first.timestamp) * 1000)),"
+                + "\(Int(sample.point.x.rounded())),\(Int(sample.point.y.rounded()))"
+        }.joined(separator: " ")
+    }
+
+    /// The largest gap's start/end, in arrival-time terms.
+    private func worstGapWindow() -> (start: TimeInterval, end: TimeInterval)? {
+        guard trailTimeline.count > 2 else { return nil }
+        var worstIndex = 1
+        var worstGap: TimeInterval = 0
+        for index in 1..<trailTimeline.count {
+            let gap = trailTimeline[index].timestamp - trailTimeline[index - 1].timestamp
+            if gap > worstGap {
+                worstGap = gap
+                worstIndex = index
+            }
+        }
+        return (trailTimeline[worstIndex - 1].timestamp, trailTimeline[worstIndex].timestamp)
     }
 
     /// The events around the largest gap, as `ms,x,y,到达延迟ms` from the first one in the window.
