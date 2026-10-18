@@ -51,8 +51,12 @@ public struct StrokeStructureSettings: Sendable, Equatable {
     /// "the shape is obviously a down-then-right, but the horizontal is not long enough yet".
     /// Measured on the reference configuration: with 0.85 the closest two *genuinely different*
     /// shapes are 0.25 apart (Enter vs Fullscreen, which differ in the direction of their end
-    /// segments), while an L whose arms are drawn 8:1 apart still sits 0.06 from its definition —
-    /// it used to be 0.15 with a stronger length term, i.e. right at the threshold.
+    /// segments), while an L whose arms are drawn 4:1 apart sits 0.097 from its definition.
+    ///
+    /// **The extreme ratios are not covered by the tests, and they are tighter than this comment
+    /// used to claim.** Re-measured 2026-10-18 on the real code: 8:1 sits **0.141** (threshold
+    /// 0.15), 10:1 sits 0.163 — i.e. a very lopsided L is right at the edge of failing. The
+    /// earlier "8:1 still sits 0.06" claim here was wrong. Evidence: docs/ROADMAP.md §25.
     public var directionWeight: CGFloat
     /// Cost of a segment that has no counterpart at all. High enough that a stroke with the wrong
     /// number of corners cannot pass by accident.
@@ -95,6 +99,17 @@ public struct StrokeStructure: Sendable, Equatable {
     public var segments: [Segment]
     /// Total length of the stroke this structure was made from, in screen points.
     public var pathLength: CGFloat
+
+    /// Compact, log-friendly form: `(89°,0.62) (12°,0.38)`.
+    ///
+    /// Diagnostics only — used to put "what shape did we actually record" in one log line instead
+    /// of inferring it from a distance (docs/PLAN-2026-10-18.md §3.2).
+    public func summary() -> String {
+        segments.map { segment in
+            let degrees = atan2(segment.direction.dy, segment.direction.dx) * 180 / .pi
+            return String(format: "(%.0f°,%.2f)", degrees, segment.lengthFraction)
+        }.joined(separator: " ")
+    }
 
     /// - Returns: `nil` when the stroke has no length, or carries a non-finite point.
     public static func make(

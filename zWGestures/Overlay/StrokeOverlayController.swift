@@ -18,6 +18,10 @@ final class StrokeOverlayController {
 
     private var state = OverlayState()
     private var lastSequence = 0
+    /// Diagnostics for the trail-age measurement (`docs/PLAN-2026-10-18.md` §3): largest
+    /// publish→draw age seen during the stroke in progress, and how many frames it took.
+    private var strokeMaxAge: TimeInterval = 0
+    private var strokeFrames = 0
     /// The finished stroke that is currently being animated, frozen when it completed.
     ///
     /// Pinned deliberately: live state keeps arriving (every mouse move publishes something), so
@@ -103,8 +107,28 @@ final class StrokeOverlayController {
 
     private func refresh() {
         let next = coordinator.overlayState()
+
+        // 轨迹时效（诊断）：这一帧画的是「多久以前的手」。这是「不跟手」的直接量值 —— 它只覆盖
+        // 「拦截器发布 → 叠加层绘制」这一段，采样闸门造成的滞后由 StrokeDiagnostics.maxSampleAge 量
+        // （docs/PLAN-2026-10-18.md §3.1）。
+        if next.phase == .drawing, next.publishedAt > 0 {
+            strokeMaxAge = max(strokeMaxAge, MonotonicClock.now - next.publishedAt)
+            strokeFrames += 1
+        }
+
         if next.completionSequence != lastSequence {
             lastSequence = next.completionSequence
+            if strokeFrames > 0 {
+                // 先取成局部量：os_log 的字符串插值是个闭包，直接读属性要写 self。
+                let maxAgeMilliseconds = Int(strokeMaxAge * 1000)
+                let frames = strokeFrames
+                Log.overlay.debug("""
+                    轨迹时效：本笔最大 \(maxAgeMilliseconds, privacy: .public) ms\
+                    （叠加层 \(frames, privacy: .public) 帧）
+                    """)
+                strokeMaxAge = 0
+                strokeFrames = 0
+            }
             switch next.phase {
             case .matched, .unmatched:
                 completedState = next

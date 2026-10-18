@@ -29,19 +29,27 @@ public struct OverlayState: Sendable, Equatable {
     public var isRecognized: Bool = false
     /// Increments once per finished stroke, so the overlay can tell a new one from a redraw.
     public var completionSequence: Int = 0
+    /// When the tap thread published this state, on `MonotonicClock`.
+    ///
+    /// The overlay compares it against `MonotonicClock.now` while drawing: that difference is the
+    /// age of the trail it is about to paint — i.e. the number behind "the trail does not follow my
+    /// hand" (docs/PLAN-2026-10-18.md §3.1). Zero means "unknown".
+    public var publishedAt: TimeInterval = 0
 
     public init(
         phase: Phase = .idle,
         points: [CGPoint] = [],
         gestureName: String? = nil,
         isRecognized: Bool = false,
-        completionSequence: Int = 0
+        completionSequence: Int = 0,
+        publishedAt: TimeInterval = 0
     ) {
         self.phase = phase
         self.points = points
         self.gestureName = gestureName
         self.isRecognized = isRecognized
         self.completionSequence = completionSequence
+        self.publishedAt = publishedAt
     }
 
     public var isEmpty: Bool { points.isEmpty }

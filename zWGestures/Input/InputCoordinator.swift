@@ -290,6 +290,9 @@ final class InputCoordinator: @unchecked Sendable {
         // Never react to our own synthetic events.
         guard !SyntheticEventPoster.isSynthetic(event) else { return event }
 
+        // One-off, on a real event: see `reportTimestampSelfCheckIfNeeded`.
+        reportTimestampSelfCheckIfNeeded(event)
+
         // `EventTapController.eventMask` deliberately contains no keyboard events: the
         // emergency-stop shortcut is watched with listen-only `NSEvent` monitors instead, so a
         // slow tap callback can never hold up typing across the whole system.
@@ -351,6 +354,9 @@ final class InputCoordinator: @unchecked Sendable {
         let match = outcome?.match
         let nearest = outcome?.nearest
 
+        strokeNumber += 1
+        let number = strokeNumber
+
         record(match, nearest: nearest, candidate: candidate, resolved: resolved)
         publishCompletion(candidate, name: match?.intent.name)
 
@@ -361,6 +367,13 @@ final class InputCoordinator: @unchecked Sendable {
                 目标 \(resolved.displayName, privacy: .public)，\
                 \(candidate.stroke.points.count, privacy: .public) 个轨迹点）
                 """)
+            if match.distance > 0.10 {
+                // 贴线命中：和未识别的那几笔放在一起比，才知道阈值该往哪挪。
+                let diagnostic = diagnosticsLine(candidate: candidate, nearest: nearest)
+                Log.recog.notice("""
+                    命中诊断 #\(number, privacy: .public)：\(diagnostic, privacy: .public)
+                    """)
+            }
             onGestureMatched?(GestureOutcome(
                 match: match,
                 candidate: candidate,
@@ -375,6 +388,15 @@ final class InputCoordinator: @unchecked Sendable {
                 目标 \(resolved.displayName, privacy: .public)、\
                 最近的是「\(nearest?.intent.name ?? "无候选", privacy: .public)」\
                 距离 \(nearest?.distance ?? .infinity, privacy: .public)
+                """)
+            let diagnostic = diagnosticsLine(candidate: candidate, nearest: nearest)
+            Log.recog.notice("""
+                未识别诊断 #\(number, privacy: .public)：\(diagnostic, privacy: .public)
+                """)
+            let trajectory = pointsDump(candidate.stroke.points)
+            Log.recog.debug("""
+                笔画 #\(number, privacy: .public) 轨迹（\(candidate.stroke.points.count, privacy: .public) 点）：\
+                \(trajectory, privacy: .public)
                 """)
             // Deliberately does **not** replay the drag back to the system.
             //
@@ -526,7 +548,8 @@ final class InputCoordinator: @unchecked Sendable {
                     gestureName: name,
                     // 一旦识别出来就立刻变绿，而不是等松手
                     isRecognized: name != nil,
-                    completionSequence: completionCount
+                    completionSequence: completionCount,
+                    publishedAt: MonotonicClock.now
                 )
             }
 
@@ -578,7 +601,8 @@ final class InputCoordinator: @unchecked Sendable {
                 points: candidate.stroke.points,
                 gestureName: name,
                 isRecognized: name != nil,
-                completionSequence: completionCount
+                completionSequence: completionCount,
+                publishedAt: MonotonicClock.now
             )
         }
         lastPreviewAt = 0
@@ -593,6 +617,77 @@ final class InputCoordinator: @unchecked Sendable {
         }
         lastPreviewAt = 0
         previewName = nil
+    }
+
+    // MARK: - Recording diagnostics (docs/PLAN-2026-10-18.md §3)
+
+    /// Tap-thread confined: counts finished strokes so a log line can be matched to the moment the
+    /// user remembers ("the one that failed").
+    private var strokeNumber = 0
+    /// Tap-thread confined: the `CGEvent` timestamp unit is confirmed once per process, against a
+    /// real event — the only place where that can be settled (see `MonotonicClock`).
+    private var didReportTimestampSelfCheck = false
+
+    /// Confirms, once, that converting `CGEvent.timestamp` lands next to our own clock.
+    private func reportTimestampSelfCheckIfNeeded(_ event: CGEvent) {
+        guard !didReportTimestampSelfCheck else { return }
+        didReportTimestampSelfCheck = true
+
+        let raw = event.timestamp
+        let converted = MonotonicClock.seconds(machTimestamp: raw)
+        let now = MonotonicClock.now
+        if MonotonicClock.isPlausible(converted, now: now) {
+            Log.input.notice("""
+                CGEvent 时间戳自检通过：raw \(raw, privacy: .public) → \
+                \(converted, privacy: .public) s，当前时钟 \(now, privacy: .public) s（晚 \
+                \(Int((now - converted) * 1000), privacy: .public) ms）
+                """)
+        } else {
+            Log.input.warning("""
+                CGEvent 时间戳自检失败：raw \(raw, privacy: .public) → \
+                \(converted, privacy: .public) s，当前时钟 \(now, privacy: .public) s；\
+                事件自身时间戳本次不参与诊断
+                """)
+        }
+    }
+
+    /// One line that answers "why was this stroke recorded / recognised like that".
+    private func diagnosticsLine(candidate: GestureCandidate, nearest: RecognitionMatch?) -> String {
+        let diagnostics = candidate.diagnostics
+        let structure = StrokeStructure.make(from: candidate.stroke.points)?.summary() ?? "—"
+        let nearestStructure = nearest
+            .flatMap { $0.intent.strokeStep?.drawingOrderPoints }
+            .flatMap { StrokeStructure.make(from: $0)?.summary() } ?? "—"
+        let nearestText = nearest.map {
+            "最近「\($0.intent.name)」距离 \(String(format: "%.3f", $0.distance)) 结构 \(nearestStructure)"
+        } ?? "无候选"
+
+        return """
+            \(candidate.stroke.points.count) 点、长度 \(String(format: "%.1f", candidate.stroke.pathLength))、\
+            时长 \(Int(candidate.stroke.duration * 1000))ms、\
+            交付 \(diagnostics.deliveredDragEvents) 事件、收点 \(diagnostics.keptSamples)、\
+            丢弃 \(diagnostics.rejectedTooClose + diagnostics.rejectedTooSoon)\
+            （太近 \(diagnostics.rejectedTooClose) / 太早 \(diagnostics.rejectedTooSoon)）、\
+            最长空档 \(String(format: "%.1f", diagnostics.longestGap))pt、\
+            轨迹尖端最旧 \(Int(diagnostics.maxSampleAge * 1000))ms、\
+            最大到达延迟 \(String(format: "%.1f", diagnostics.maxArrivalDelay * 1000))ms、\
+            实时结构 \(structure)；\(nearestText)
+            """
+    }
+
+    /// The raw trajectory, so a failing stroke can be replayed offline instead of guessed at.
+    private func pointsDump(_ points: [CGPoint], limit: Int = 160) -> String {
+        var out = ""
+        out.reserveCapacity(min(points.count, limit) * 9 + 16)
+        for (index, point) in points.enumerated() {
+            if index == limit {
+                out += " …（共 \(points.count) 点）"
+                break
+            }
+            if index > 0 { out += " " }
+            out += "\(Int(point.x.rounded())),\(Int(point.y.rounded()))"
+        }
+        return out
     }
 
     // MARK: - Start-drag timeout
@@ -705,24 +800,38 @@ final class InputCoordinator: @unchecked Sendable {
 
     static func pointerEvent(from event: CGEvent) -> PointerEvent? {
         let location = event.location
-        // Stamp with our own monotonic clock rather than `event.timestamp`: see
-        // `MonotonicClock` for why the Quartz timestamp must not be mixed with other clocks.
+        // Stamp with our own monotonic clock rather than `event.timestamp`: see `MonotonicClock`
+        // for why the Quartz timestamp must not be mixed with other clocks.
         let timestamp = MonotonicClock.now
+        // The event's *own* time, converted to the same base — diagnostics only, and only when the
+        // conversion looks sane (see `MonotonicClock.isPlausible`). It must never reach the engine's
+        // timing logic.
+        let converted = MonotonicClock.seconds(machTimestamp: event.timestamp)
+        let sourceTimestamp = MonotonicClock.isPlausible(converted) ? converted : nil
+
+        func make(_ kind: PointerEvent.Kind) -> PointerEvent {
+            PointerEvent(
+                kind: kind,
+                location: location,
+                timestamp: timestamp,
+                sourceTimestamp: sourceTimestamp
+            )
+        }
 
         switch event.type {
         case .leftMouseDown:
-            return PointerEvent(kind: .down(.left), location: location, timestamp: timestamp)
+            return make(.down(.left))
         case .leftMouseUp:
-            return PointerEvent(kind: .up(.left), location: location, timestamp: timestamp)
+            return make(.up(.left))
         case .leftMouseDragged:
-            return PointerEvent(kind: .drag(.left), location: location, timestamp: timestamp)
+            return make(.drag(.left))
 
         case .rightMouseDown:
-            return PointerEvent(kind: .down(.right), location: location, timestamp: timestamp)
+            return make(.down(.right))
         case .rightMouseUp:
-            return PointerEvent(kind: .up(.right), location: location, timestamp: timestamp)
+            return make(.up(.right))
         case .rightMouseDragged:
-            return PointerEvent(kind: .drag(.right), location: location, timestamp: timestamp)
+            return make(.drag(.right))
 
         case .otherMouseDown, .otherMouseUp, .otherMouseDragged:
             guard let button = buttonNumber(of: event) else { return nil }
@@ -731,20 +840,16 @@ final class InputCoordinator: @unchecked Sendable {
             case .otherMouseUp: .up(button)
             default: .drag(button)
             }
-            return PointerEvent(kind: kind, location: location, timestamp: timestamp)
+            return make(kind)
 
         case .mouseMoved:
-            return PointerEvent(kind: .move, location: location, timestamp: timestamp)
+            return make(.move)
 
         case .scrollWheel:
-            return PointerEvent(
-                kind: .scroll(
-                    deltaX: event.getDoubleValueField(.scrollWheelEventDeltaAxis2),
-                    deltaY: event.getDoubleValueField(.scrollWheelEventDeltaAxis1)
-                ),
-                location: location,
-                timestamp: timestamp
-            )
+            return make(.scroll(
+                deltaX: event.getDoubleValueField(.scrollWheelEventDeltaAxis2),
+                deltaY: event.getDoubleValueField(.scrollWheelEventDeltaAxis1)
+            ))
 
         default:
             return nil

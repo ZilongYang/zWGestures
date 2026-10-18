@@ -294,6 +294,7 @@ make lint && make test
 | [`docs/reference/`](docs/reference/) | 路线图按主题拆出的**参考文档**：事故调查、原版格式勘察、设置界面、打包发版、站点、多语言、性能、开机自启、图标 |
 | [`docs/PLAN-2026-10-06.md`](docs/PLAN-2026-10-06.md) | 2026-10-06 批准的那份实施方案**原样存档**（识别结构度量 + 慢半拍），文末附「与计划的差异」 |
 | [`docs/PLAN-2026-10-06-i18n.md`](docs/PLAN-2026-10-06-i18n.md) | 界面多语言（中/英）+ 手势名中文化的批准方案**原样存档**，分四期实施 |
+| [`docs/PLAN-2026-10-18.md`](docs/PLAN-2026-10-18.md) | 「轨迹不跟手 + 折线手势偶发不识别」的批准方案**原样存档**：第 1 步录制链路埋点（进行中），第 2/3 步等数据 |
 | [`docs/RELEASE-CHECKLIST-0.2.0.md`](docs/RELEASE-CHECKLIST-0.2.0.md) | 0.2.0 发版的打勾清单：发版前回归测试 + 发版步骤（做完即归档） |
 | [`docs/RELEASE-CHECKLIST-0.3.0.md`](docs/RELEASE-CHECKLIST-0.3.0.md) | 0.3.0 发版的打勾清单：双语/改名回归 + 发版步骤（做完即归档） |
 | [`docs/INSTALL.md`](docs/INSTALL.md) | **安装说明**：Gatekeeper 放行、授权辅助功能、卸载、常见问题 |

@@ -47,12 +47,28 @@ public struct PointerEvent: Sendable, Equatable {
 
     public var kind: Kind
     public var location: CGPoint
+    /// When **we** saw the event, on `MonotonicClock` (`ProcessInfo.systemUptime`).
+    ///
+    /// Every duration the engine computes is against this one, never against `sourceTimestamp`.
     public var timestamp: TimeInterval
+    /// When the **system** created the event, converted to the same seconds-since-boot base as
+    /// `timestamp`, or `nil` when that conversion could not be trusted.
+    ///
+    /// Diagnostics only: `timestamp - sourceTimestamp` is exactly "how late did this event reach
+    /// the tap callback", which is what distinguishes a delay upstream of us from one of ours.
+    /// Nothing in the state machine may depend on it.
+    public var sourceTimestamp: TimeInterval?
 
-    public init(kind: Kind, location: CGPoint, timestamp: TimeInterval) {
+    public init(
+        kind: Kind,
+        location: CGPoint,
+        timestamp: TimeInterval,
+        sourceTimestamp: TimeInterval? = nil
+    ) {
         self.kind = kind
         self.location = location
         self.timestamp = timestamp
+        self.sourceTimestamp = sourceTimestamp
     }
 
     /// The button this event belongs to, if any.
