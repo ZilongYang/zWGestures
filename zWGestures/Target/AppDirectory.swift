@@ -89,6 +89,20 @@ final class AppDirectory {
     }
 
     private func refresh() {
+        // 这一段跑在**主 actor** 上，每 3 秒一次，而且是逐进程取 bundle 信息（可能走 launchservices）。
+        // 2026-10-18 实测叠加层的帧间隔会被拖到 22–209ms（名义 16ms），先量出它到底占多少：
+        // 超过 20ms 就留痕，免得又是「只能靠推断定位」（docs/PLAN-2026-10-18.md §3）。
+        let startedAt = MonotonicClock.now
+        defer {
+            let milliseconds = (MonotonicClock.now - startedAt) * 1000
+            if milliseconds > 20 {
+                Log.target.warning("""
+                    应用目录刷新占主线程 \(Int(milliseconds), privacy: .public) ms\
+                    （\(self.byPID.count, privacy: .public) 个进程）
+                    """)
+            }
+        }
+
         let running = NSWorkspace.shared.runningApplications
         var next: [Int32: WGApplicationIdentity] = [:]
         next.reserveCapacity(running.count)

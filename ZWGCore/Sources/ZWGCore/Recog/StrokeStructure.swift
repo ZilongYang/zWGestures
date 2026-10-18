@@ -443,3 +443,116 @@ public enum StrokeMatching {
         }
     }
 }
+
+/// 记录里丢掉的一段：两个相邻采样之间指针走了路，但事件没到。
+///
+/// 这不是形状特征，是**信息缺失**。2026-10-18 的现场数据里，用户画「下右」时中间丢了
+/// 79–183ms（指针以 800–1050pt/s 匀速走，最远的一段弦 151.6pt），记录到的形状变成
+/// 「下 → 斜 → 右」三段；那根斜线是缺口里指针走过的直线，形状完全未知。
+/// 把它当真实拐角算，到「下一标签/关闭」的距离从 0.007 跳到 0.398（docs/ROADMAP.md §25）。
+public struct StrokeRecordingGap: Sendable, Equatable {
+    /// 缺口前一个采样点的下标。
+    public var fromIndex: Int
+    /// 缺口后一个采样点的下标。
+    public var toIndex: Int
+    /// 缺口期间指针走过的直线距离（pt）。
+    public var chordLength: CGFloat
+    /// 缺口持续了多久（秒）。
+    public var duration: TimeInterval
+    /// 缺口弦的方向（单位向量）。
+    public var direction: CGVector
+}
+
+/// 从采样时间戳里找出「记录断掉」的位置。
+///
+/// 判据必须同时成立，否则快速甩笔会被误判：**间隔 ≥ 50ms**（正常交付 8–16ms 一个采样）
+/// 且 **弦长 ≥ max(20pt, 3 × 采样间距中位数)**。两个条件都要求，是为了让「画得快」和
+/// 「事件丢了」分得开 —— 画得快只会让弦变长，不会让时间间隔变成几十毫秒。
+public enum StrokeRecordingGaps {
+    /// 采样间隔超过这个时长就算「断过」。
+    public static let minimumDuration: TimeInterval = 0.05
+    /// 弦长下限（pt）。
+    public static let minimumChord: CGFloat = 20
+    /// 弦长相对采样间距中位数的倍数下限。
+    public static let spacingMultiple: CGFloat = 3
+
+    public static func find(in stroke: Stroke) -> [StrokeRecordingGap] {
+        let points = stroke.points
+        let times = stroke.timestamps
+        guard points.count > 2, times.count == points.count else { return [] }
+
+        // 先做一次 O(n) 预筛：没有任何一段超过弦长下限就整个跳过（每次识别都会走这里）。
+        var spacings: [CGFloat] = []
+        spacings.reserveCapacity(points.count - 1)
+        var widest: CGFloat = 0
+        for index in 1..<points.count {
+            let spacing = distance(points[index - 1], points[index])
+            spacings.append(spacing)
+            if spacing > widest { widest = spacing }
+        }
+        guard widest >= minimumChord else { return [] }
+
+        spacings.sort()
+        let median = spacings[spacings.count / 2]
+        let threshold = max(minimumChord, median * spacingMultiple)
+
+        var gaps: [StrokeRecordingGap] = []
+        for index in 1..<points.count {
+            let from = points[index - 1]
+            let to = points[index]
+            let chordLength = distance(from, to)
+            let duration = times[index] - times[index - 1]
+            guard chordLength >= threshold, duration >= minimumDuration, chordLength > 0 else { continue }
+            gaps.append(StrokeRecordingGap(
+                fromIndex: index - 1,
+                toIndex: index,
+                chordLength: chordLength,
+                duration: duration,
+                direction: CGVector(dx: (to.x - from.x) / chordLength, dy: (to.y - from.y) / chordLength)
+            ))
+        }
+        return gaps
+    }
+}
+
+extension StrokeStructure {
+    /// 匹配前把「记录断掉」的那一段摘掉，并把剩下的占比重新归一化。
+    ///
+    /// 为什么是「摘掉」而不是「补一条辅助拐角」：缺口里指针怎么走的我们**一无所知**，
+    /// 唯一有把握的是缺口两端的位置。当作缺口不存在（把两侧接起来看）是最不容易出错的读法 ——
+    /// 「下 → [?] → 右」就该按「下右」去比。
+    ///
+    /// 摘除条件刻意收得很紧：只在**恰好一段**同时满足「方向差 ≤ 25°」且「占比与弦占比差 ≤ 0.15」
+    /// 时才摘；有歧义（0 段或多段）就原样返回，绝不猜。缺在一条直臂中间时，那一臂的占比
+    /// 明显大于弦占比，因此不会被误摘。
+    public func removingRecordingGaps(in stroke: Stroke) -> StrokeStructure {
+        let gaps = StrokeRecordingGaps.find(in: stroke)
+        guard !gaps.isEmpty else { return self }
+        let total = stroke.pathLength
+        guard total > 0 else { return self }
+
+        var segments = self.segments
+        var removedAny = false
+        for gap in gaps {
+            let chordFraction = gap.chordLength / total
+            var matches: [Int] = []
+            for (index, segment) in segments.enumerated() {
+                let dot = segment.direction.dx * gap.direction.dx + segment.direction.dy * gap.direction.dy
+                let angle = acos(min(1, max(-1, dot)))
+                guard angle <= 25 * .pi / 180 else { continue }
+                guard abs(segment.lengthFraction - chordFraction) <= 0.15 else { continue }
+                matches.append(index)
+            }
+            guard matches.count == 1 else { continue }
+            segments.remove(at: matches[0])
+            removedAny = true
+        }
+        guard removedAny, !segments.isEmpty else { return self }
+
+        var keptTotal: CGFloat = 0
+        for segment in segments { keptTotal += segment.lengthFraction }
+        guard keptTotal > 0 else { return self }
+        for index in segments.indices { segments[index].lengthFraction /= keptTotal }
+        return StrokeStructure(segments: segments, pathLength: pathLength)
+    }
+}

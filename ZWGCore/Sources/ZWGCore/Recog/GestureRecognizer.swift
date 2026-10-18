@@ -85,8 +85,12 @@ public struct GestureRecognizer: Sendable {
 
         // 结构签名只与画出来的形状有关，对所有候选都一样，所以整条笔画只算一次。没有任何
         // 结构类候选（罕见：整份配置都是闭环手势）时连算都不算。
+        //
+        // 记录断过的地方（事件丢失）在匹配前摘掉：那一段没有形状信息，留着会让形状凭空多一个
+        // 拐角。现场数据：一次 151.6pt 的丢失把 0.007 的形状变成 0.398（docs/ROADMAP.md §25）。
         let liveStructure = index.usesStructure
-            ? StrokeStructure.make(from: points, settings: index.settings.structure)
+            ? StrokeStructure.make(from: points, settings: index.settings.structure)?
+                .removingRecordingGaps(in: stroke)
             : nil
 
         var candidates: [RecognitionMatch] = []

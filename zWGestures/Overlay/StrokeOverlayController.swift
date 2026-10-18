@@ -25,6 +25,9 @@ final class StrokeOverlayController {
     /// 叠加层自己的心跳：主线程若被卡住，这一项会先显形。
     private var maxFrameGap: TimeInterval = 0
     private var lastFrameAt: TimeInterval = 0
+    /// 一帧里我们自己的活儿（取状态 + 算失效矩形 + 提交）最慢花了多久。它和「帧间隔」一起，
+    /// 用来分清「是我们这帧太重」还是「主线程被别人占住」。
+    private var maxFrameWork: TimeInterval = 0
     /// The finished stroke that is currently being animated, frozen when it completed.
     ///
     /// Pinned deliberately: live state keeps arriving (every mouse move publishes something), so
@@ -38,7 +41,11 @@ final class StrokeOverlayController {
     private let holdDuration: TimeInterval = 0.5
     /// How long the fade takes.
     private let fadeDuration: TimeInterval = 0.5
-    private let refreshInterval = Duration.milliseconds(16)
+    /// 16ms 是「一帧刷新周期」，但**从事件发布到这一帧画出来**的延迟 = 轮询等待 + 提交 + 合成，
+    /// 所以实际到眼睛里的滞后比 16ms 大一倍。2026-10-18 实测每笔的「最大帧间隔」是 22–209ms，
+    /// 用户说的「不跟手」量到的就是它（docs/PLAN-2026-10-18.md §3）。这里先把轮询间隔减半，
+    /// 剩下的（主线程被别人占住）由「最大帧间隔 + 单帧耗时」两项继续盯着。
+    private let refreshInterval = Duration.milliseconds(8)
 
     init(coordinator: InputCoordinator, style: OverlayStyle = OverlayStyle()) {
         self.coordinator = coordinator
@@ -109,6 +116,9 @@ final class StrokeOverlayController {
     // MARK: - Refresh
 
     private func refresh() {
+        let workStartedAt = MonotonicClock.now
+        defer { maxFrameWork = max(maxFrameWork, MonotonicClock.now - workStartedAt) }
+
         let next = coordinator.overlayState()
         let now = MonotonicClock.now
 
@@ -132,13 +142,16 @@ final class StrokeOverlayController {
                 let maxAgeMilliseconds = Int(strokeMaxAge * 1000)
                 let frames = strokeFrames
                 let frameGap = Int(maxFrameGap * 1000)
+                let frameWork = Int(maxFrameWork * 1000)
                 Log.overlay.notice("""
                     轨迹时效：本笔最大 \(maxAgeMilliseconds, privacy: .public) ms\
-                    （叠加层 \(frames, privacy: .public) 帧、最大帧间隔 \(frameGap, privacy: .public) ms）
+                    （叠加层 \(frames, privacy: .public) 帧、最大帧间隔 \(frameGap, privacy: .public) ms、\
+                    单帧最慢 \(frameWork, privacy: .public) ms）
                     """)
                 strokeMaxAge = 0
                 strokeFrames = 0
                 maxFrameGap = 0
+                maxFrameWork = 0
             }
             switch next.phase {
             case .matched, .unmatched:
