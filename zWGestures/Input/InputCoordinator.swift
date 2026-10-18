@@ -784,8 +784,9 @@ final class InputCoordinator: @unchecked Sendable {
         case .drawing:
             break
         default:
-            // 手势结束（成功或超时成为普通点击）：丢掉时间线，等下一次按下重新开始。
-            trailTimeline.removeAll(keepingCapacity: true)
+            // **不要在这里清**：`.up` 会把状态带回 `.idle`，而这一笔的诊断正是在它之后才落盘 ——
+            // 清在这里等于在 dump 之前把时间线擦掉（2026-10-18 19:02 那一轮整轮只剩「事件太少」）。
+            // 清空只有三处负责：落盘之后、clearTrail()、以及下一次「按下」时。
             lastTimelineState = state
             return
         }
