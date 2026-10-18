@@ -22,6 +22,15 @@ final class StrokeOverlayController {
     /// publish→draw age seen during the stroke in progress, and how many frames it took.
     private var strokeMaxAge: TimeInterval = 0
     private var strokeFrames = 0
+    /// 光标时间线：和拦截器的事件时间线并排读，才能把「手停了」与「事件丢了」分开。
+    private struct CursorSample {
+        var t: TimeInterval
+        var point: CGPoint
+    }
+    private var cursorTimeline: [CursorSample] = []
+    /// 叠加层自己的心跳：主线程若被卡住，这一项会先显形。
+    private var maxFrameGap: TimeInterval = 0
+    private var lastFrameAt: TimeInterval = 0
     /// The finished stroke that is currently being animated, frozen when it completed.
     ///
     /// Pinned deliberately: live state keeps arriving (every mouse move publishes something), so
@@ -107,13 +116,22 @@ final class StrokeOverlayController {
 
     private func refresh() {
         let next = coordinator.overlayState()
+        let now = MonotonicClock.now
+
+        if lastFrameAt > 0 {
+            maxFrameGap = max(maxFrameGap, now - lastFrameAt)
+        }
+        lastFrameAt = now
 
         // 轨迹时效（诊断）：这一帧画的是「多久以前的手」。这是「不跟手」的直接量值 —— 它只覆盖
         // 「拦截器发布 → 叠加层绘制」这一段，采样闸门造成的滞后由 StrokeDiagnostics.maxSampleAge 量
         // （docs/PLAN-2026-10-18.md §3.1）。
         if next.phase == .drawing, next.publishedAt > 0 {
-            strokeMaxAge = max(strokeMaxAge, MonotonicClock.now - next.publishedAt)
+            strokeMaxAge = max(strokeMaxAge, now - next.publishedAt)
             strokeFrames += 1
+            if cursorTimeline.count < 120 {
+                cursorTimeline.append(CursorSample(t: now, point: cursorPointCG()))
+            }
         }
 
         if next.completionSequence != lastSequence {
@@ -122,12 +140,25 @@ final class StrokeOverlayController {
                 // 先取成局部量：os_log 的字符串插值是个闭包，直接读属性要写 self。
                 let maxAgeMilliseconds = Int(strokeMaxAge * 1000)
                 let frames = strokeFrames
+                let frameGap = Int(maxFrameGap * 1000)
+                let sequence = next.completionSequence
                 Log.overlay.notice("""
                     轨迹时效：本笔最大 \(maxAgeMilliseconds, privacy: .public) ms\
-                    （叠加层 \(frames, privacy: .public) 帧）
+                    （叠加层 \(frames, privacy: .public) 帧、最大帧间隔 \(frameGap, privacy: .public) ms）
                     """)
+                if strokeMaxAge > 0.05, let first = cursorTimeline.first {
+                    let dump = cursorTimeline.map { sample in
+                        let milliseconds = Int((sample.t - first.t) * 1000)
+                        return "\(milliseconds),\(Int(sample.point.x.rounded())),\(Int(sample.point.y.rounded()))"
+                    }.joined(separator: " ")
+                    Log.overlay.notice("""
+                        光标线 #\(sequence, privacy: .public)（ms,x,y）：\(dump, privacy: .public)
+                        """)
+                }
                 strokeMaxAge = 0
                 strokeFrames = 0
+                maxFrameGap = 0
+                cursorTimeline.removeAll(keepingCapacity: true)
             }
             switch next.phase {
             case .matched, .unmatched:
@@ -159,6 +190,15 @@ final class StrokeOverlayController {
                 panel.view.setNeedsDisplay(invalidate)
             }
         }
+    }
+
+    /// 窗口服务器里的光标位置，换算到和事件同一个 CG 坐标系（左上原点、y 向下）。
+    ///
+    /// 只用于诊断：把「光标在空档期间走到哪了」和「我们收到了什么」放在同一条时间轴上比。
+    private func cursorPointCG() -> CGPoint {
+        let point = NSEvent.mouseLocation
+        let screenHeight = NSScreen.screens.first?.frame.maxY ?? 0
+        return CGPoint(x: point.x, y: screenHeight - point.y)
     }
 
     /// Full opacity while drawing and right after finishing, then fading out.

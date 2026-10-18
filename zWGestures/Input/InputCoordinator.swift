@@ -260,6 +260,7 @@ final class InputCoordinator: @unchecked Sendable {
         }
         tap.onTapThreadTeardown = { [weak self] in
             self?.cancelPendingTimer()
+            self?.cancelHeartbeat()
         }
         tap.onGiveUp = { [weak self] timeoutCount in
             // The tap is already down: drop the in-flight state so nothing is replayed later, then
@@ -273,6 +274,9 @@ final class InputCoordinator: @unchecked Sendable {
         }
 
         let installed = tap.start()
+        if installed {
+            tap.performOnTapThread { [weak self] in self?.installHeartbeat() }
+        }
         if !installed {
             Log.input.error("event tap 安装失败：\(String(describing: self.tap.status), privacy: .public)")
         }
@@ -287,6 +291,11 @@ final class InputCoordinator: @unchecked Sendable {
     // MARK: - Tap thread
 
     private func handle(_ event: CGEvent) -> CGEvent? {
+        let callbackStart = MonotonicClock.now
+        defer {
+            maxCallbackDuration = max(maxCallbackDuration, MonotonicClock.now - callbackStart)
+        }
+
         // Never react to our own synthetic events.
         guard !SyntheticEventPoster.isSynthetic(event) else { return event }
 
@@ -299,6 +308,7 @@ final class InputCoordinator: @unchecked Sendable {
         guard let pointerEvent = Self.pointerEvent(from: event) else { return event }
 
         let decision = engine.handle(pointerEvent)
+        recordDiagnosticTimeline(pointerEvent, state: decision.state)
         perform(decision.effect)
         updateSnapshot(with: decision.effect, state: decision.state)
         captureTargetIfNeeded(for: decision.state)
@@ -357,6 +367,16 @@ final class InputCoordinator: @unchecked Sendable {
         strokeNumber += 1
         let number = strokeNumber
 
+        // 这一笔有没有真的丢地（有距离没记到）。只有丢了才值得把时间线落盘。
+        let lostGround = candidate.diagnostics.longestGap > Self.gapDumpThreshold
+        if lostGround {
+            let timeline = timelineDump()
+            Log.recog.notice("""
+                笔画 #\(number, privacy: .public) 事件线（ms,x,y,到达延迟ms）：\(timeline, privacy: .public)
+                """)
+        }
+        trailTimeline.removeAll(keepingCapacity: true)
+
         record(match, nearest: nearest, candidate: candidate, resolved: resolved)
         publishCompletion(candidate, name: match?.intent.name)
 
@@ -367,8 +387,8 @@ final class InputCoordinator: @unchecked Sendable {
                 目标 \(resolved.displayName, privacy: .public)，\
                 \(candidate.stroke.points.count, privacy: .public) 个轨迹点）
                 """)
-            if match.distance > 0.10 {
-                // 贴线命中：和未识别的那几笔放在一起比，才知道阈值该往哪挪。
+            if match.distance > 0.10 || lostGround {
+                // 贴线命中 / 丢了地：和未识别的那几笔放在一起比，才知道阈值该往哪挪。
                 let diagnostic = diagnosticsLine(candidate: candidate, nearest: nearest)
                 Log.recog.notice("""
                     命中诊断 #\(number, privacy: .public)：\(diagnostic, privacy: .public)
@@ -619,6 +639,7 @@ final class InputCoordinator: @unchecked Sendable {
         }
         lastPreviewAt = 0
         previewName = nil
+        trailTimeline.removeAll(keepingCapacity: true)
     }
 
     // MARK: - Recording diagnostics (docs/PLAN-2026-10-18.md §3)
@@ -629,6 +650,22 @@ final class InputCoordinator: @unchecked Sendable {
     /// Tap-thread confined: the `CGEvent` timestamp unit is confirmed once per process, against a
     /// real event — the only place where that can be settled (see `MonotonicClock`).
     private var didReportTimestampSelfCheck = false
+
+    /// Tap-thread confined: every event of the stroke in flight, so a gap can be looked at as a
+    /// *timeline* instead of two summary numbers that a still hand can fake
+    /// (docs/PLAN-2026-10-18.md §3). Dumped only when the stroke actually lost ground.
+    private var trailTimeline: [(timestamp: TimeInterval, point: CGPoint, arrivalDelay: TimeInterval)] = []
+    /// Tap-thread confined: arrival time of the press that started the current stroke.
+    private var pressArrival: TimeInterval = 0
+    /// Tap-thread confined: heartbeat gap and slowest callback inside the current stroke — together
+    /// they answer "was our thread even running while the events were missing".
+    private var maxHeartbeatGap: TimeInterval = 0
+    private var maxCallbackDuration: TimeInterval = 0
+    private var heartbeatTimer: CFRunLoopTimer?
+    private var lastHeartbeatAt: TimeInterval = 0
+    private static let heartbeatInterval: TimeInterval = 0.02
+    /// How much recorded distance has to go missing before a stroke is worth dumping.
+    private static let gapDumpThreshold: CGFloat = 20
 
     /// Confirms, once, which unit a real `CGEvent.timestamp` is in.
     ///
@@ -661,6 +698,88 @@ final class InputCoordinator: @unchecked Sendable {
         }
     }
 
+    // MARK: - Timeline diagnostics (docs/PLAN-2026-10-18.md §3)
+
+    /// 20 ms 心跳挂在 tap 线程自己的 run loop 上。
+    ///
+    /// 它就是「空档期间我们的线程有没有在跑」这个问题的答案：线程被卡住时心跳会一起停，
+    /// 于是空档长度会出现在心跳间隔里；线程在跑、系统没给事件时心跳是准的。
+    private func installHeartbeat() {
+        guard heartbeatTimer == nil else { return }
+        lastHeartbeatAt = MonotonicClock.now
+        let timer = CFRunLoopTimerCreateWithHandler(
+            kCFAllocatorDefault,
+            CFAbsoluteTimeGetCurrent() + Self.heartbeatInterval,
+            Self.heartbeatInterval,
+            0,
+            0
+        ) { [weak self] _ in
+            self?.heartbeatFired()
+        }
+        heartbeatTimer = timer
+        CFRunLoopAddTimer(CFRunLoopGetCurrent(), timer, .defaultMode)
+    }
+
+    private func cancelHeartbeat() {
+        if let heartbeatTimer {
+            CFRunLoopTimerInvalidate(heartbeatTimer)
+        }
+        heartbeatTimer = nil
+    }
+
+    private func heartbeatFired() {
+        let now = MonotonicClock.now
+        maxHeartbeatGap = max(maxHeartbeatGap, now - lastHeartbeatAt)
+        lastHeartbeatAt = now
+    }
+
+    /// Keeps the per-event timeline of the stroke in flight; cleared when a stroke ends.
+    private func recordDiagnosticTimeline(_ event: PointerEvent, state: EngineState) {
+        switch state {
+        case .pending:
+            if trailTimeline.isEmpty {
+                pressArrival = event.timestamp
+                maxHeartbeatGap = 0
+                maxCallbackDuration = 0
+            }
+        case .drawing:
+            break
+        default:
+            return
+        }
+        guard trailTimeline.count < 600 else { return }
+        trailTimeline.append((
+            timestamp: event.timestamp,
+            point: event.location,
+            arrivalDelay: event.timestamp - (event.sourceTimestamp ?? event.timestamp)
+        ))
+    }
+
+    /// The events around the largest gap, as `ms,x,y,到达延迟ms` from the first one in the window.
+    private func timelineDump() -> String {
+        guard trailTimeline.count > 2 else { return "（事件太少，无法看时间线）" }
+        var worstIndex = 1
+        var worstGap: TimeInterval = 0
+        for index in 1..<trailTimeline.count {
+            let gap = trailTimeline[index].timestamp - trailTimeline[index - 1].timestamp
+            if gap > worstGap {
+                worstGap = gap
+                worstIndex = index
+            }
+        }
+        let low = max(0, worstIndex - 14)
+        let high = min(trailTimeline.count, worstIndex + 14)
+        let origin = trailTimeline[low].timestamp
+        var out = "最大事件间隔 \(Int(worstGap * 1000))ms；"
+        for index in low..<high {
+            let entry = trailTimeline[index]
+            if index > low { out += " " }
+            out += "\(Int((entry.timestamp - origin) * 1000)),\(Int(entry.point.x.rounded())),"
+            out += "\(Int(entry.point.y.rounded())),\(Int(entry.arrivalDelay * 1000))"
+        }
+        return out
+    }
+
     /// One line that answers "why was this stroke recorded / recognised like that".
     private func diagnosticsLine(candidate: GestureCandidate, nearest: RecognitionMatch?) -> String {
         let diagnostics = candidate.diagnostics
@@ -681,6 +800,7 @@ final class InputCoordinator: @unchecked Sendable {
             最长空档 \(String(format: "%.1f", diagnostics.longestGap))pt、\
             轨迹尖端最旧 \(Int(diagnostics.maxSampleAge * 1000))ms、\
             最大到达延迟 \(String(format: "%.1f", diagnostics.maxArrivalDelay * 1000))ms、\
+            线程心跳最大 \(Int(maxHeartbeatGap * 1000))ms、回调最慢 \(Int(maxCallbackDuration * 1000))ms、\
             实时结构 \(structure)；\(nearestText)
             """
     }
