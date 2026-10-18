@@ -122,7 +122,7 @@ final class StrokeOverlayController {
                 // 先取成局部量：os_log 的字符串插值是个闭包，直接读属性要写 self。
                 let maxAgeMilliseconds = Int(strokeMaxAge * 1000)
                 let frames = strokeFrames
-                Log.overlay.debug("""
+                Log.overlay.notice("""
                     轨迹时效：本笔最大 \(maxAgeMilliseconds, privacy: .public) ms\
                     （叠加层 \(frames, privacy: .public) 帧）
                     """)

@@ -394,7 +394,9 @@ final class InputCoordinator: @unchecked Sendable {
                 未识别诊断 #\(number, privacy: .public)：\(diagnostic, privacy: .public)
                 """)
             let trajectory = pointsDump(candidate.stroke.points)
-            Log.recog.debug("""
+            // notice 级而不是 debug 级：debug 默认不落盘，只有挂着 `log stream` 才看得到，
+            // 而这条序列是离线复算这一笔的唯一原始数据（未识别才打，量很小）。
+            Log.recog.notice("""
                 笔画 #\(number, privacy: .public) 轨迹（\(candidate.stroke.points.count, privacy: .public) 点）：\
                 \(trajectory, privacy: .public)
                 """)
