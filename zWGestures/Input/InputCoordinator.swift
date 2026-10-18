@@ -375,19 +375,19 @@ final class InputCoordinator: @unchecked Sendable {
                 笔画 #\(number, privacy: .public) 事件线（ms,x,y,到达延迟ms）：\(timeline, privacy: .public)
                 """)
             if let window = worstGapWindow() {
-                let cursor = cursorTimelineDump(
+                let freshness = hidFreshnessDump(
                     windowStart: window.start - 0.03,
                     windowEnd: window.end + 0.03
                 )
-                if !cursor.isEmpty {
+                if !freshness.isEmpty {
                     Log.recog.notice("""
-                        笔画 #\(number, privacy: .public) 光标线（ms,x,y，同一空档窗口）：\(cursor, privacy: .public)
+                        笔画 #\(number, privacy: .public) HID 新鲜度（ms,距上次 HID 拖拽 ms）：\(freshness, privacy: .public)
                         """)
                 }
             }
         }
         trailTimeline.removeAll(keepingCapacity: true)
-        cursorTimeline.removeAll(keepingCapacity: true)
+        hidFreshnessTimeline.removeAll(keepingCapacity: true)
 
         record(match, nearest: nearest, candidate: candidate, resolved: resolved)
         publishCompletion(candidate, name: match?.intent.name)
@@ -672,11 +672,16 @@ final class InputCoordinator: @unchecked Sendable {
     /// Tap-thread confined: the state the previous event left the engine in, so a new press can be
     /// told apart from a continuation of the same one.
     private var lastTimelineState: EngineState = .idle
-    /// Tap-thread confined: where the **system cursor** was, sampled by the heartbeat while a stroke
-    /// is in flight. This is the decisive measurement: if the cursor glides through a gap, the
-    /// window server knew about the motion and our tap did not get the events; if it stands still
-    /// and then jumps, the reports themselves were batched upstream of us.
-    private var cursorTimeline: [(timestamp: TimeInterval, point: CGPoint)] = []
+    /// Tap-thread confined: **HID 事件新鲜度**时间线，由心跳在笔画进行中采样。
+    ///
+    /// 这是那个决定性问题的答案。问的是 `CGEventSource.secondsSinceLastEventType(.hidSystemState,…)`：
+    /// 它记的是事件进入窗口服务器**之前**的时刻，因此包含**我们从没收到过**的事件。空档窗口里
+    /// 这个值一直很小 ⇒ 事件确实存在、是我们的 session tap 没拿到（→ 换 `cghidEventTap`）；
+    /// 它跟着空档一起涨到几百毫秒 ⇒ 指针流本来就是安静的（→ 鼠标/蓝牙那一侧）。
+    ///
+    /// 前两版探针想读「系统光标位置」，实测在**窗口不吃鼠标事件**的应用里，`NSEvent.mouseLocation`
+    /// 与 `CGEvent(source: nil)` 都返回一个整条笔画都不变的过期值 —— 那条路在我们进程里走不通。
+    private var hidFreshnessTimeline: [(timestamp: TimeInterval, secondsSinceLast: TimeInterval)] = []
     /// Tap-thread confined: whether a press/stroke is in flight (drives the cursor sampling).
     private var strokeInFlight = false
     /// Tap-thread confined: heartbeat gap and slowest callback inside the current stroke — together
@@ -753,9 +758,12 @@ final class InputCoordinator: @unchecked Sendable {
         let now = MonotonicClock.now
         maxHeartbeatGap = max(maxHeartbeatGap, now - lastHeartbeatAt)
         lastHeartbeatAt = now
-        guard strokeInFlight, cursorTimeline.count < 200 else { return }
-        guard let location = CGEvent(source: nil)?.location else { return }
-        cursorTimeline.append((timestamp: now, point: location))
+        guard strokeInFlight, hidFreshnessTimeline.count < 200 else { return }
+        let secondsSinceLastDrag = CGEventSource.secondsSinceLastEventType(
+            .hidSystemState,
+            eventType: .rightMouseDragged
+        )
+        hidFreshnessTimeline.append((timestamp: now, secondsSinceLast: secondsSinceLastDrag))
     }
 
     /// Keeps the per-event timeline of the stroke in flight; cleared when a stroke ends.
@@ -779,7 +787,7 @@ final class InputCoordinator: @unchecked Sendable {
                 pressArrival = event.timestamp
                 maxHeartbeatGap = 0
                 maxCallbackDuration = 0
-                cursorTimeline.removeAll(keepingCapacity: true)
+                hidFreshnessTimeline.removeAll(keepingCapacity: true)
             }
         case .drawing:
             break
@@ -799,13 +807,13 @@ final class InputCoordinator: @unchecked Sendable {
         ))
     }
 
-    /// The system cursor around the largest gap, as `ms,x,y` from the same origin as `timelineDump`.
-    private func cursorTimelineDump(windowStart: TimeInterval, windowEnd: TimeInterval) -> String {
-        let samples = cursorTimeline.filter { $0.timestamp >= windowStart && $0.timestamp <= windowEnd }
+    /// HID 新鲜度（`距上次 HID 拖拽事件多少 ms`）在最大空档附近的取样，`ms,秒` 形式。
+    private func hidFreshnessDump(windowStart: TimeInterval, windowEnd: TimeInterval) -> String {
+        let samples = hidFreshnessTimeline.filter { $0.timestamp >= windowStart && $0.timestamp <= windowEnd }
         guard let first = samples.first, samples.count > 2 else { return "" }
         return samples.map { sample in
             "\(Int((sample.timestamp - first.timestamp) * 1000)),"
-                + "\(Int(sample.point.x.rounded())),\(Int(sample.point.y.rounded()))"
+                + "\(Int(sample.secondsSinceLast * 1000))"
         }.joined(separator: " ")
     }
 
