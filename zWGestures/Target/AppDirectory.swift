@@ -95,7 +95,7 @@ final class AppDirectory {
         let startedAt = MonotonicClock.now
         defer {
             let milliseconds = (MonotonicClock.now - startedAt) * 1000
-            if milliseconds > 20 {
+            if Diagnostics.isEnabled, milliseconds > 20 {
                 Log.target.warning("""
                     应用目录刷新占主线程 \(Int(milliseconds), privacy: .public) ms\
                     （\(self.byPID.count, privacy: .public) 个进程）

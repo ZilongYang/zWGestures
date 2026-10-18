@@ -274,7 +274,7 @@ final class InputCoordinator: @unchecked Sendable {
         }
 
         let installed = tap.start()
-        if installed {
+        if installed, Diagnostics.isEnabled {
             tap.performOnTapThread { [weak self] in self?.installHeartbeat() }
         }
         if !installed {
@@ -368,7 +368,8 @@ final class InputCoordinator: @unchecked Sendable {
         let number = strokeNumber
 
         // 这一笔有没有真的丢地（有距离没记到）。只有丢了才值得把时间线落盘。
-        let lostGround = candidate.diagnostics.longestGap > Self.gapDumpThreshold
+        let lostGround = Diagnostics.isEnabled
+            && candidate.diagnostics.longestGap > Self.gapDumpThreshold
         if lostGround {
             let timeline = timelineDump()
             Log.recog.notice("""
@@ -399,7 +400,7 @@ final class InputCoordinator: @unchecked Sendable {
                 目标 \(resolved.displayName, privacy: .public)，\
                 \(candidate.stroke.points.count, privacy: .public) 个轨迹点）
                 """)
-            if match.distance > 0.10 || lostGround {
+            if Diagnostics.isEnabled, match.distance > 0.10 || lostGround {
                 // 贴线命中 / 丢了地：和未识别的那几笔放在一起比，才知道阈值该往哪挪。
                 let diagnostic = diagnosticsLine(candidate: candidate, nearest: nearest)
                 Log.recog.notice("""
@@ -421,17 +422,20 @@ final class InputCoordinator: @unchecked Sendable {
                 最近的是「\(nearest?.intent.name ?? "无候选", privacy: .public)」\
                 距离 \(nearest?.distance ?? .infinity, privacy: .public)
                 """)
-            let diagnostic = diagnosticsLine(candidate: candidate, nearest: nearest)
-            Log.recog.notice("""
-                未识别诊断 #\(number, privacy: .public)：\(diagnostic, privacy: .public)
-                """)
-            let trajectory = pointsDump(candidate.stroke.points)
-            // notice 级而不是 debug 级：debug 默认不落盘，只有挂着 `log stream` 才看得到，
-            // 而这条序列是离线复算这一笔的唯一原始数据（未识别才打，量很小）。
-            Log.recog.notice("""
-                笔画 #\(number, privacy: .public) 轨迹（\(candidate.stroke.points.count, privacy: .public) 点）：\
-                \(trajectory, privacy: .public)
-                """)
+            if Diagnostics.isEnabled {
+                // 只有 ZWG_DIAG=1 时才拼这些字符串：轨迹点序列要逐点格式化，平时不该付这个开销。
+                let diagnostic = diagnosticsLine(candidate: candidate, nearest: nearest)
+                Log.recog.notice("""
+                    未识别诊断 #\(number, privacy: .public)：\(diagnostic, privacy: .public)
+                    """)
+                let trajectory = pointsDump(candidate.stroke.points)
+                // notice 级而不是 debug 级：debug 默认不落盘，只有挂着 `log stream` 才看得到，
+                // 而这条序列是离线复算这一笔的唯一原始数据（未识别才打，量很小）。
+                Log.recog.notice("""
+                    笔画 #\(number, privacy: .public) 轨迹（\(candidate.stroke.points.count, privacy: .public) 点）：\
+                    \(trajectory, privacy: .public)
+                    """)
+            }
             // Deliberately does **not** replay the drag back to the system.
             //
             // A stroke that got this far moved past the drag threshold, so the user was drawing
@@ -768,6 +772,7 @@ final class InputCoordinator: @unchecked Sendable {
 
     /// Keeps the per-event timeline of the stroke in flight; cleared when a stroke ends.
     private func recordDiagnosticTimeline(_ event: PointerEvent, state: EngineState) {
+        guard Diagnostics.isEnabled else { return }
         strokeInFlight = {
             switch state {
             case .pending, .drawing: true

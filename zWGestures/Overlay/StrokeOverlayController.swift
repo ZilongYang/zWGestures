@@ -143,11 +143,13 @@ final class StrokeOverlayController {
                 let frames = strokeFrames
                 let frameGap = Int(maxFrameGap * 1000)
                 let frameWork = Int(maxFrameWork * 1000)
-                Log.overlay.notice("""
-                    轨迹时效：本笔最大 \(maxAgeMilliseconds, privacy: .public) ms\
-                    （叠加层 \(frames, privacy: .public) 帧、最大帧间隔 \(frameGap, privacy: .public) ms、\
-                    单帧最慢 \(frameWork, privacy: .public) ms）
-                    """)
+                if Diagnostics.isEnabled {
+                    Log.overlay.notice("""
+                        轨迹时效：本笔最大 \(maxAgeMilliseconds, privacy: .public) ms\
+                        （叠加层 \(frames, privacy: .public) 帧、最大帧间隔 \(frameGap, privacy: .public) ms、\
+                        单帧最慢 \(frameWork, privacy: .public) ms）
+                        """)
+                }
                 strokeMaxAge = 0
                 strokeFrames = 0
                 maxFrameGap = 0
