@@ -25,17 +25,23 @@ private func event(
 
 @Suite("录制诊断")
 struct RecordingDiagnosticsTests {
-    @Test("事件自身时间戳的换算与 MonotonicClock 同基；离谱的值会被拒绝")
-    func machTimestampConversionMatchesOurClock() {
+    @Test("事件时间戳按纳秒换算（真机实测的单位）；mach tick 走兜底分支；离谱的值被拒绝")
+    func eventTimestampConversionMatchesOurClock() {
         let now = MonotonicClock.now
-        let converted = MonotonicClock.seconds(machTimestamp: mach_absolute_time())
-        #expect(abs(converted - now) < 0.5, "换算后 \(converted) 与当前时钟 \(now) 应该几乎相等")
+
+        // 真机实测的单位：`CGEvent.timestamp` 是「自启动以来的纳秒」。
+        let asNanoseconds = UInt64(now * 1_000_000_000)
+        let converted = MonotonicClock.seconds(fromEventTimestamp: asNanoseconds)
+        #expect(abs(converted - now) < 0.01, "换算后 \(converted) 与当前时钟 \(now) 应该几乎相等")
         #expect(MonotonicClock.isPlausible(converted, now: now))
 
-        // 把它当成纳秒解释（差一个 timebase 系数）必须被拒绝，而不是喂给引擎。
-        let wrong = Double(mach_absolute_time()) / 1_000_000_000
-        #expect(!MonotonicClock.isPlausible(wrong, now: now))
+        // 万一某个系统给的是 mach tick：兜底分支也要落回同一量级，而不是差 41.67 倍。
+        let fromTicks = MonotonicClock.seconds(fromEventTimestamp: mach_absolute_time())
+        #expect(MonotonicClock.isPlausible(fromTicks, now: now), "mach tick 兜底也应同基")
+
+        // 两种单位都不是的数值必须被拒绝，而不是喂给引擎。
         #expect(!MonotonicClock.isPlausible(0, now: now))
+        #expect(!MonotonicClock.isPlausible(Double(asNanoseconds) * 41.67, now: now))
     }
 
     @Test("引擎统计交付数、收点数、丢弃原因、最长空档、到达延迟与轨迹尖端年龄")

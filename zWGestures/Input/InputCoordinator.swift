@@ -628,25 +628,33 @@ final class InputCoordinator: @unchecked Sendable {
     /// real event — the only place where that can be settled (see `MonotonicClock`).
     private var didReportTimestampSelfCheck = false
 
-    /// Confirms, once, that converting `CGEvent.timestamp` lands next to our own clock.
+    /// Confirms, once, which unit a real `CGEvent.timestamp` is in.
+    ///
+    /// This is not ceremony: the first version of this code assumed mach ticks (as
+    /// `MonotonicClock`'s old comment claimed) and the first real event proved it wrong —
+    /// `957959553683916` is 957 959.5537 s, i.e. **nanoseconds** since boot.
     private func reportTimestampSelfCheckIfNeeded(_ event: CGEvent) {
         guard !didReportTimestampSelfCheck else { return }
         didReportTimestampSelfCheck = true
 
         let raw = event.timestamp
-        let converted = MonotonicClock.seconds(machTimestamp: raw)
         let now = MonotonicClock.now
-        if MonotonicClock.isPlausible(converted, now: now) {
+        let unit = MonotonicClock.eventTimestampUnit(raw, now: now)
+        switch unit {
+        case .nanoseconds, .machTicks:
+            let unitName = unit == .nanoseconds ? "纳秒" : "mach tick 兜底"
+            let converted = MonotonicClock.seconds(fromEventTimestamp: raw)
             Log.input.notice("""
-                CGEvent 时间戳自检通过：raw \(raw, privacy: .public) → \
+                CGEvent 时间戳自检通过：raw \(raw, privacy: .public) 按「\(unitName, privacy: .public)」→ \
                 \(converted, privacy: .public) s，当前时钟 \(now, privacy: .public) s（晚 \
                 \(Int((now - converted) * 1000), privacy: .public) ms）
                 """)
-        } else {
+        case .unrecognised:
             Log.input.warning("""
-                CGEvent 时间戳自检失败：raw \(raw, privacy: .public) → \
-                \(converted, privacy: .public) s，当前时钟 \(now, privacy: .public) s；\
-                事件自身时间戳本次不参与诊断
+                CGEvent 时间戳自检失败：raw \(raw, privacy: .public) → 纳秒 \
+                \(MonotonicClock.readAsNanoseconds(raw), privacy: .public) s / tick \
+                \(MonotonicClock.readAsTicks(raw), privacy: .public) s，当前时钟 \
+                \(now, privacy: .public) s；事件自身时间戳本次不参与诊断
                 """)
         }
     }
@@ -806,7 +814,7 @@ final class InputCoordinator: @unchecked Sendable {
         // The event's *own* time, converted to the same base — diagnostics only, and only when the
         // conversion looks sane (see `MonotonicClock.isPlausible`). It must never reach the engine's
         // timing logic.
-        let converted = MonotonicClock.seconds(machTimestamp: event.timestamp)
+        let converted = MonotonicClock.seconds(fromEventTimestamp: event.timestamp)
         let sourceTimestamp = MonotonicClock.isPlausible(converted) ? converted : nil
 
         func make(_ kind: PointerEvent.Kind) -> PointerEvent {
