@@ -34,9 +34,18 @@ final class CommandExecutor {
             }
             self.executedCount += 1
             self.lastSummary = "\(intentName)"
+            // 记下「发给谁、当时前台是谁」：键发出去了但窗口没关时，先要看是不是发错了应用
+            // （2026-10-19 报告「识别了关闭却没关」）。全是同一进程内的读，没有跨进程调用。
+            let frontmost = NSWorkspace.shared.frontmostApplication
+            let frontmostDescription = frontmost.map {
+                "\($0.localizedName ?? "?")\($0.isActive ? "（活动）" : "（非活动）")"
+            } ?? "无"
+            let targetDescription = context.targetAppName ?? "无"
             Log.action.notice("""
                 执行手势「\(intentName, privacy: .public)」：\
-                \(plan.actions.count, privacy: .public) 个动作
+                \(plan.actions.count, privacy: .public) 个动作（前台 \(frontmostDescription, privacy: .public)，\
+                目标 \(targetDescription, privacy: .public)，\
+                先激活 \(plan.activateTargetFirst ? "是" : "否", privacy: .public)）
                 """)
         }
 

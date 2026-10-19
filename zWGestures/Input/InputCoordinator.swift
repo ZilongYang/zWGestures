@@ -366,6 +366,9 @@ final class InputCoordinator: @unchecked Sendable {
 
         strokeNumber += 1
         let number = strokeNumber
+        // 松手前的实时预览名。用户看到的绿色名字就是它；最终判定可能不同（预览只是半截笔画的结论），
+        // 「识别了却没有动作」首先要分辨的就是这两者（2026-10-19 报告）。
+        let previewAtRelease = previewName
 
         // 这一笔有没有真的丢地（有距离没记到）。只有丢了才值得把时间线落盘。
         let lostGround = Diagnostics.isEnabled
@@ -398,7 +401,8 @@ final class InputCoordinator: @unchecked Sendable {
                 命中手势「\(match.intent.name, privacy: .public)」\
                 （距离 \(match.distance, privacy: .public) [\(match.metric == .structure ? "形状" : "弧长", privacy: .public)]，\
                 目标 \(resolved.displayName, privacy: .public)，\
-                \(candidate.stroke.points.count, privacy: .public) 个轨迹点）
+                \(candidate.stroke.points.count, privacy: .public) 个轨迹点，\
+                绘制中预览「\(previewAtRelease ?? "无", privacy: .public)」）
                 """)
             if Diagnostics.isEnabled, match.distance > 0.10 || lostGround {
                 // 贴线命中 / 丢了地：和未识别的那几笔放在一起比，才知道阈值该往哪挪。
@@ -415,12 +419,15 @@ final class InputCoordinator: @unchecked Sendable {
                 recognizedAt: MonotonicClock.now
             ))
         } else {
-            Log.recog.debug("""
+            // notice 级而不是 debug 级：debug 默认不落盘，而「识别了却没动作」恰恰可能是
+            // 最终判定没过（松手前的绿色预览误导），这一条必须留痕（2026-10-19 报告）。
+            Log.recog.notice("""
                 未识别：\(candidate.stroke.points.count, privacy: .public) 点、\
                 长度 \(candidate.stroke.pathLength, privacy: .public)、\
                 目标 \(resolved.displayName, privacy: .public)、\
                 最近的是「\(nearest?.intent.name ?? "无候选", privacy: .public)」\
-                距离 \(nearest?.distance ?? .infinity, privacy: .public)
+                距离 \(nearest?.distance ?? .infinity, privacy: .public)、\
+                绘制中预览「\(previewAtRelease ?? "无", privacy: .public)」
                 """)
             if Diagnostics.isEnabled {
                 // 只有 ZWG_DIAG=1 时才拼这些字符串：轨迹点序列要逐点格式化，平时不该付这个开销。
