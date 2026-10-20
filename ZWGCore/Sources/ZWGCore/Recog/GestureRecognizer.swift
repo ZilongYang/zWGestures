@@ -15,6 +15,13 @@ public struct RecognitionSettings: Sendable, Equatable {
     public var matchThreshold: CGFloat
     /// Largest structure distance still accepted as a match. Applies to everything that is not a
     /// retrace. Calibrated in `GestureRecognizerTests` against hand-drawn distortions.
+    ///
+    /// **0.15 → 0.18（2026-10-20）**：现场数据里用户自己画同一手势的距离分布在 0.02–0.13，
+    /// 而一次真实失败是 **0.1559** —— 差 0.006 被判成未识别，用户看到绿色预览却没动作。
+    /// 同时量了全部结构手势两两距离：**真正不同形状之间的最近距离仍是 0.2833**
+    /// （Enter 与 全屏/最小化），0.18 还留着 0.10 的余量；几个 0.0164–0.0524 的对是本来就同形
+    /// 的重复定义（拷贝/剪切、重新载入/下一应用…），靠修饰键与列表顺序消歧，与阈值无关。
+    /// `ConfusionReportTests.structureThresholdKeepsSafeMargin` 钉住这条余量。
     public var structureThreshold: CGFloat
     /// Tunables of the structure descriptor itself.
     public var structure: StrokeStructureSettings
@@ -23,7 +30,7 @@ public struct RecognitionSettings: Sendable, Equatable {
         sampleCount: Int = 32,
         minimumStrokeLength: CGFloat = 30,
         matchThreshold: CGFloat = 0.10,
-        structureThreshold: CGFloat = 0.15,
+        structureThreshold: CGFloat = 0.18,
         structure: StrokeStructureSettings = StrokeStructureSettings()
     ) {
         self.sampleCount = sampleCount

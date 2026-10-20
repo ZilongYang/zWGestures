@@ -126,3 +126,50 @@ struct ConfusionReportTests {
         print("### SUSPECT-END")
     }
 }
+
+@Suite("诊断：结构阈值与「不同形状」的余量")
+struct StructureThresholdMarginTests {
+    /// 阈值只能提高，但不能提到让「真正不同的形状」互相撞上。
+    ///
+    /// 2026-10-20 把结构阈值从 0.15 提到 0.18，起因是用户一次 **0.1559** 的真实失败被卡在门外。
+    /// 这条守卫把「还留着多少余量」固定下来：现在最近的一对真不同形状是 Enter 与 全屏/最小化
+    /// （0.2833），要求阈值 ≤ 它的 2/3，即至少留 1/3 的空白。
+    @Test("结构阈值必须离「真正不同的形状」留出足够余量")
+    func structureThresholdKeepsSafeMargin() throws {
+        let config = try LegacyConfigImporter.load(from: FixtureConfig.directory).config
+        let settings = StrokeStructureSettings()
+        let threshold = RecognitionSettings().structureThreshold
+
+        var structures: [(String, StrokeStructure)] = []
+        for intent in config.general.intents where intent.enabled {
+            guard let stroke = intent.strokeStep else { continue }
+            let points = stroke.drawingOrderPoints
+            guard StrokeMatching.metric(forStoredPoints: points) == .structure,
+                  let structure = StrokeStructure.make(from: points, settings: settings) else { continue }
+            structures.append((intent.name, structure))
+        }
+        #expect(structures.count > 20)
+
+        // 距离很小的成对手势是**本来就分不开**的重复/近义形状（拷贝/剪切、重新载入/下一应用…）：
+        // 它们靠修饰键与列表顺序消歧，阈值高低都改变不了它们的胜负，所以不参与余量计算。
+        // 0.10 这条线取的是「已经低于任何合理阈值」，不是随手挑的数。
+        let alreadyIndistinguishable: CGFloat = 0.10
+        var closest: (CGFloat, String, String) = (.infinity, "", "")
+        for i in structures.indices {
+            for j in structures.indices where j > i {
+                let distance = StrokeStructure.distance(
+                    structures[i].1,
+                    structures[j].1,
+                    settings: settings
+                )
+                guard distance > alreadyIndistinguishable, distance < closest.0 else { continue }
+                closest = (distance, structures[i].0, structures[j].0)
+            }
+        }
+
+        #expect(closest.0 > threshold * 1.5, """
+            阈值 \(threshold) 离最近的不同形状「\(closest.1)」与「\(closest.2)」只有 \
+            \(closest.0)，余量不足 —— 再提高阈值就会开始误判成别的形状
+            """)
+    }
+}

@@ -54,9 +54,10 @@ public struct StrokeStructureSettings: Sendable, Equatable {
     /// segments), while an L whose arms are drawn 4:1 apart sits 0.097 from its definition.
     ///
     /// **The extreme ratios are not covered by the tests, and they are tighter than this comment
-    /// used to claim.** Re-measured 2026-10-18 on the real code: 8:1 sits **0.141** (threshold
-    /// 0.15), 10:1 sits 0.163 — i.e. a very lopsided L is right at the edge of failing. The
-    /// earlier "8:1 still sits 0.06" claim here was wrong. Evidence: docs/ROADMAP.md §25.
+    /// used to claim.** Re-measured 2026-10-18 on the real code: 8:1 sits 0.141, 10:1 sits 0.163 —
+    /// i.e. a very lopsided L is close to failing. With the threshold at 0.18 (raised on
+    /// 2026-10-20 for exactly this kind of borderline miss) both still pass; the earlier
+    /// "8:1 still sits 0.06" claim here was wrong. Evidence: docs/ROADMAP.md §25.
     public var directionWeight: CGFloat
     /// Cost of a segment that has no counterpart at all. High enough that a stroke with the wrong
     /// number of corners cannot pass by accident.
