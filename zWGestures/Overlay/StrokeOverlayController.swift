@@ -14,6 +14,11 @@ final class StrokeOverlayController {
     private var style: OverlayStyle
 
     private var panels: [OverlayPanel] = []
+    /// Whether those panels are currently ordered in. Idle must be `false`: a transparent
+    /// shielding-level window left on screen makes macOS 27's App Store treat its payment sheet as
+    /// occluded and omit the Install / purchase button
+    /// (`docs/BUG-2026-12-22-appstore-payment-sheet-occluded.md`).
+    private var panelState = OverlayPanelState()
     private var refreshTask: Task<Void, Never>?
 
     private var state = OverlayState()
@@ -54,7 +59,14 @@ final class StrokeOverlayController {
 
     func apply(style: OverlayStyle) {
         self.style = style
-        updatePanelVisibility()
+        guard !style.showPath else { return }
+
+        // 关掉「显示轨迹」必须立刻撤下已经上屏的窗口，不能等下一笔手势。先按“空轨迹”清掉视图，
+        // 再真正把清空帧画进 backing store，最后 orderOut。
+        let transition = panelState.update(showPath: false, hasTrail: !state.isEmpty, alpha: 1)
+        guard transition == .hide else { return }
+        clearViews()
+        orderPanelsOut()
     }
 
     func start() {
@@ -79,6 +91,7 @@ final class StrokeOverlayController {
         refreshTask = nil
         for panel in panels { panel.orderOut(nil) }
         panels.removeAll()
+        panelState.forgetPanels()
     }
 
     // MARK: - Screens
@@ -97,19 +110,46 @@ final class StrokeOverlayController {
 
     private func rebuildPanels() {
         for panel in panels { panel.orderOut(nil) }
+        panelState.forgetPanels()
         panels = NSScreen.screens.map { screen in
             OverlayPanel(screen: screen)
         }
-        updatePanelVisibility()
+        // Fresh panels stay hidden until the next refresh has an actual trail to draw (or until a
+        // stroke in progress publishes its next frame, at most one 8 ms tick from now).
     }
 
-    private func updatePanelVisibility() {
-        let shouldShow = style.showPath
-        for panel in panels where shouldShow && !panel.isVisible {
-            // Force one full redraw on the way back in: a hidden window is not redrawn, so its layer
-            // may still hold the previous trail, and only a whole-view invalidation clears it.
-            panel.view.needsDisplay = true
-            panel.orderFrontRegardless()
+    /// Orders the panels in only when there is a trail to show, and back out as soon as it is gone.
+    private func updatePanelVisibility(for transition: OverlayPanelState.Transition) {
+        switch transition {
+        case .show:
+            for panel in panels {
+                panel.orderFrontRegardless()
+                // Draw the first frame now instead of waiting for the next display cycle: the
+                // window only comes on screen at the moment a stroke starts.
+                panel.view.displayIfNeeded()
+            }
+        case .hide:
+            orderPanelsOut()
+        case .none:
+            break
+        }
+    }
+
+    private func orderPanelsOut() {
+        for panel in panels {
+            // 隐藏窗口不会自己重绘。先把最后一帧的清空（旧轨迹）真正画进 backing store，再撤下，
+            // 否则下次复用同一个窗口时 layer 里还留着旧像素，会变成残影。
+            panel.view.displayIfNeeded()
+            panel.orderOut(nil)
+        }
+    }
+
+    /// Resets every view to "nothing to draw" and marks exactly the old trail area for clearing.
+    private func clearViews() {
+        for panel in panels {
+            if let invalidate = panel.view.update(state: OverlayState(), style: style, alpha: 0) {
+                panel.view.setNeedsDisplay(invalidate)
+            }
         }
     }
 
@@ -171,7 +211,12 @@ final class StrokeOverlayController {
         state = next.phase == .drawing ? next : (completedState ?? next)
 
         let alpha = trailAlpha()
-        let visible = style.showPath && !state.isEmpty && alpha > 0
+        let transition = panelState.update(
+            showPath: style.showPath,
+            hasTrail: !state.isEmpty,
+            alpha: alpha
+        )
+        let visible = panelState.isShown
         for panel in panels {
             // Invalidate exactly the area the trail occupies (last frame ∪ this frame) instead of the
             // whole view. Redrawing a 12-megapixel layer every 16 ms made the fade advance in coarse
@@ -185,6 +230,7 @@ final class StrokeOverlayController {
                 panel.view.setNeedsDisplay(invalidate)
             }
         }
+        updatePanelVisibility(for: transition)
     }
 
     /// Full opacity while drawing and right after finishing, then fading out.
@@ -226,6 +272,10 @@ private final class OverlayPanel: NSPanel {
         hasShadow = false
         ignoresMouseEvents = true
         isMovable = false
+        // Each stroke orders these panels in and back out again. AppKit's default order-in/out
+        // animation would make the first trail frame wait ~100 ms and leave the window lingering
+        // after the fade; a gesture trail must appear on the very next frame.
+        animationBehavior = .none
         // Above full-screen applications and the menu bar's own level.
         level = NSWindow.Level(rawValue: Int(CGShieldingWindowLevel()))
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]

@@ -295,6 +295,9 @@ make lint && make test
 | [`docs/PLAN-2026-10-06.md`](docs/PLAN-2026-10-06.md) | 2026-10-06 批准的那份实施方案**原样存档**（识别结构度量 + 慢半拍），文末附「与计划的差异」 |
 | [`docs/PLAN-2026-10-06-i18n.md`](docs/PLAN-2026-10-06-i18n.md) | 界面多语言（中/英）+ 手势名中文化的批准方案**原样存档**，分四期实施 |
 | [`docs/PLAN-2026-10-18.md`](docs/PLAN-2026-10-18.md) | 「轨迹不跟手 + 折线手势偶发不识别」的批准方案**原样存档**：第 1 步录制链路埋点（进行中），第 2/3 步等数据 |
+| [`docs/PLAN-2026-10-22.md`](docs/PLAN-2026-10-22.md) | 「划手势卡」的批准项**原样存档**：改用 Release 构建并安装，附实测前后对比与「空闲 CPU 反升」的事后补记 |
+| [`docs/PLAN-2026-11-17-AB-0.3.0.md`](docs/PLAN-2026-11-17-AB-0.3.0.md) | 纯 v0.3.0 的 A/B 对照：安装记录（官方二进制 + 本机证书重签）、测试协议与回滚命令 |
+| [`docs/BUG-2026-12-22-appstore-payment-sheet-occluded.md`](docs/BUG-2026-12-22-appstore-payment-sheet-occluded.md) | macOS 27 App Store 购买确认框被常驻透明叠加窗遮挡的修复记录与验收结果 |
 | [`docs/RELEASE-CHECKLIST-0.2.0.md`](docs/RELEASE-CHECKLIST-0.2.0.md) | 0.2.0 发版的打勾清单：发版前回归测试 + 发版步骤（做完即归档） |
 | [`docs/RELEASE-CHECKLIST-0.3.0.md`](docs/RELEASE-CHECKLIST-0.3.0.md) | 0.3.0 发版的打勾清单：双语/改名回归 + 发版步骤（做完即归档） |
 | [`docs/INSTALL.md`](docs/INSTALL.md) | **安装说明**：Gatekeeper 放行、授权辅助功能、卸载、常见问题 |

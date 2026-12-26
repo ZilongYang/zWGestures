@@ -22,6 +22,7 @@
 		47CEC118C2B27707054F0DD8 /* ConfigBootstrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968EB5426BA84E62BE405BB8 /* ConfigBootstrapper.swift */; };
 		49708BA7C9C5006DFBE58DDE /* WebSearchRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89448E399658487F235019DB /* WebSearchRunner.swift */; };
 		49CAE6454474546D40CD74E1 /* EventTapController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3216492821234F47E042DD74 /* EventTapController.swift */; };
+		4A67FEDAB6F810D83EA576E0 /* OverlayPanelState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B73DD8EC41052616EEEC26 /* OverlayPanelState.swift */; };
 		4AA1EB92D31866167A674BCA /* AppDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F467548A3AD0F152969DB2 /* AppDirectory.swift */; };
 		5633593749843878218A20A5 /* WGConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A64E5D44D16632374E7585 /* WGConfig.swift */; };
 		57314E56B7C588769963D7D1 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38CA6EDB26507227D534765 /* L10n.swift */; };
@@ -126,6 +127,7 @@
 		8CEF04421F6DB728B8874E30 /* GestureEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureEditorModel.swift; sourceTree = "<group>"; };
 		8D609A7BD92EC1F5F4BA9BF0 /* TargetResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TargetResolver.swift; sourceTree = "<group>"; };
 		91F75EFA3ED12D76C1FDEC55 /* CommandSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandSectionView.swift; sourceTree = "<group>"; };
+		92B73DD8EC41052616EEEC26 /* OverlayPanelState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayPanelState.swift; sourceTree = "<group>"; };
 		92CBA6DC86C7A9DB15273C50 /* CommandExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandExecutor.swift; sourceTree = "<group>"; };
 		968EB5426BA84E62BE405BB8 /* ConfigBootstrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigBootstrapper.swift; sourceTree = "<group>"; };
 		A38CA6EDB26507227D534765 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
@@ -282,6 +284,7 @@
 		87D8FB3F2185EF3110FAD515 /* Overlay */ = {
 			isa = PBXGroup;
 			children = (
+				92B73DD8EC41052616EEEC26 /* OverlayPanelState.swift */,
 				F550AB1F613BC1B599471EFE /* OverlayState.swift */,
 				6680DD1AC87FC7A2188B925B /* TrailBounds.swift */,
 				B6AB7125FAF11D6211A6791A /* WGColor.swift */,
@@ -533,6 +536,7 @@
 				75A267C79DF6EBC5ADFC54D0 /* Log.swift in Sources */,
 				A2F440A774855DEAA0FC65AB /* LoginItem.swift in Sources */,
 				1D96047CAB4FEF028345ECDA /* MonotonicClock.swift in Sources */,
+				4A67FEDAB6F810D83EA576E0 /* OverlayPanelState.swift in Sources */,
 				D6338B5C06987A4DB7D2993D /* OverlayState.swift in Sources */,
 				CF2CDD7A6950349E3A2B3D14 /* PanicShortcut.swift in Sources */,
 				B74F84187764E1C1B2C31B3D /* PermissionGate.swift in Sources */,
@@ -631,7 +635,7 @@
 				CODE_SIGN_IDENTITY = "zWGestures Local Signing";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_DEBUG_DYLIB = NO;
@@ -653,7 +657,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -726,7 +730,7 @@
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEPLOYMENT_POSTPROCESSING = YES;
 				DEVELOPMENT_TEAM = "";
@@ -743,7 +747,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 0.3.0;
+				MARKETING_VERSION = 0.4.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
