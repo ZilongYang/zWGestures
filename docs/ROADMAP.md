@@ -60,7 +60,7 @@ Rosetta。
 
 ## 3. 下一步（按建议优先级）
 
-> **2026-10-06**：0.2.0 与 0.3.0 都已发布（发布记录见 [CHANGELOG](../CHANGELOG.md) 与
+> **2026-12-26**：0.2.0、0.3.0 与 0.4.0 都已发布（发布记录见 [CHANGELOG](../CHANGELOG.md) 与
 > [`release-notes/`](release-notes/)），**下面从第 1 项开始列的是「还没做的」**；
 > 发版前那两轮人工回归的逐项清单留在当次的发版清单里，不在这里重复。
 > 触发矩阵与边角/滚轮触发仍然**主动押后**（依据见第 6 项）。
@@ -513,3 +513,17 @@ Web 搜索手势 → 主线程**同步**调辅助功能 API 取窗口标题，�
 - 重签后 requirement 与旧版一致，辅助功能授权保留；启动自检通过。
 - 旧构建备份在 `build/artifacts/zWGestures-0.3.0+15-release-20261022.app`，可随时回滚。
 - 详情、记录表与回滚命令见 [`PLAN-2026-11-17-AB-0.3.0.md`](PLAN-2026-11-17-AB-0.3.0.md)。
+
+## 28. 2026-12-26：macOS 27 App Store 购买确认框遮挡修复，发布 v0.4.0
+
+- **问题**：开启「显示轨迹」时，zWGestures 在主副屏各常驻一个
+  `CGShieldingWindowLevel()` 的全屏透明面板；macOS 27 App Store 会因此把购买确认框判为
+  被遮挡，底部「安装」按钮一直空白。
+- **修复**：新增 `OverlayPanelState` 决定面板是否上屏；仅在轨迹可见（绘制 + hold 0.5s +
+  fade 0.5s）时 `orderFrontRegardless()`，空闲和淡出结束后先清 backing store 再
+  `orderOut(nil)`；关闭「显示轨迹」立即撤窗；面板设 `animationBehavior = .none`。详见
+  [`BUG-2026-12-22-appstore-payment-sheet-occluded.md`](BUG-2026-12-22-appstore-payment-sheet-occluded.md)。
+- **验收**：子龙在本机日常使用约 1–2 天后于 2026-12-26 验收通过。
+- **发布**：`v0.4.0`（build 4）于 2026-12-26 发布，包含 0.3.0 之后的结构阈值 0.18、叠加层
+  8ms 轮询、断档容忍、合成按键 2ms 间隔与诊断增强；Release 五个产物已上传，站点已同步
+  `v0.4.0`。执行清单见 [`RELEASE-CHECKLIST-0.4.0.md`](RELEASE-CHECKLIST-0.4.0.md)。
