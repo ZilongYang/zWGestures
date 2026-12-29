@@ -117,6 +117,12 @@ public enum WGKeyCode {
             "ForwardDelete": 0x75,
             "Home": 0x73,
             "End": 0x77,
+            // 方向键：kVK_LeftArrow … kVK_UpArrow。设置窗口的录制器靠这张表把
+            // NSEvent.keyCode 换回配置键名，缺了它们方向键就会被当成不可录制的按键。
+            "Left": 0x7B,
+            "Right": 0x7C,
+            "Down": 0x7D,
+            "Up": 0x7E,
             "PageUp": 0x74,
             "PageDown": 0x79,
             "Help": 0x72,

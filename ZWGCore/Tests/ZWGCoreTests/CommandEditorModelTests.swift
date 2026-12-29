@@ -206,6 +206,15 @@ struct CommandEditorModelTests {
         }
         #expect(WGKeyCode.name(forKeyCode: 0x09) == "ANSI_V")
         #expect(WGKeyCode.name(forKeyCode: 0x24) == "Return")
+        // 方向键必须能反查，否则设置窗口的按键录制器会静默拒绝它们。
+        #expect(WGKeyCode.name(forKeyCode: 0x7B) == "Left")
+        #expect(WGKeyCode.name(forKeyCode: 0x7C) == "Right")
+        #expect(WGKeyCode.name(forKeyCode: 0x7D) == "Down")
+        #expect(WGKeyCode.name(forKeyCode: 0x7E) == "Up")
+        #expect(WGKeyCode.classify("Left") == .key(0x7B))
+        #expect(WGKeyCode.classify("Right") == .key(0x7C))
+        #expect(WGKeyCode.classify("Down") == .key(0x7D))
+        #expect(WGKeyCode.classify("Up") == .key(0x7E))
         #expect(WGKeyCode.isModifier("Command"))
         #expect(!WGKeyCode.isModifier("ANSI_V"))
     }

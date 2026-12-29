@@ -40,6 +40,26 @@ struct KeySequencePlanningTests {
         #expect(first.actions.first == second.actions.first)
     }
 
+    @Test("方向键键名能映射到对应的虚拟键码")
+    func mapsArrowKeys() {
+        let plan = WGCommandPlanner.plan(.keySequence(
+            WGKeySequenceCommand(isSystemHotKey: false, keys: ["Control", "Shift", "Left"])
+        ))
+        #expect(plan.problems.isEmpty)
+        #expect(plan.actions == [
+            .keyStroke(
+                modifiers: [0x3B, 0x38],
+                flags: [.maskControl, .maskShift],
+                keyCode: 0x7B
+            ),
+        ])
+
+        let arrows: [(String, CGKeyCode)] = [("Right", 0x7C), ("Down", 0x7D), ("Up", 0x7E)]
+        for (name, code) in arrows {
+            #expect(WGKeyCode.classify(name) == .key(code))
+        }
+    }
+
     @Test("无法识别的键名会被报告，不会静默丢弃")
     func reportsUnknownKeyNames() {
         let plan = WGCommandPlanner.plan(.keySequence(
