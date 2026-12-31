@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>zWGestures — 原生的 Apple Silicon 鼠标手势工具</title>
-<meta name="description" content="用 Swift 从头写成的原生 Apple Silicon 鼠标手势工具。不依赖 Rosetta，兼容 WGestures 2 配置格式，可一键导入已有手势。开箱 48 条中文手势。">
+<meta name="description" content="用 Swift 从头写成的原生 Apple Silicon 鼠标手势工具，带访达右键菜单。不依赖 Rosetta，兼容 WGestures 2 配置格式，可一键导入已有手势。开箱 48 条中文手势。">
 <link rel="canonical" href="https://zwg.zlmix.com/">
 <!-- 分享到 IM / 社交平台时的卡片。全部是纯 meta，不引入任何外部请求。 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="zWGestures">
 <meta property="og:url" content="https://zwg.zlmix.com/">
 <meta property="og:title" content="zWGestures — 原生的 Apple Silicon 鼠标手势工具">
-<meta property="og:description" content="用 Swift 从头写成，不依赖 Rosetta。兼容 WGestures 2 配置格式，开箱 48 条中文手势。">
+<meta property="og:description" content="用 Swift 从头写成，不依赖 Rosetta，带访达右键菜单。兼容 WGestures 2 配置格式，开箱 48 条中文手势。">
 <meta property="og:image" content="https://zwg.zlmix.com/assets/shot-overlay.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
@@ -181,7 +181,7 @@
         <span class="zh">校验和与其它版本</span><span class="en">Checksums &amp; other releases</span>
       </a>
     </p>
-    <p class="meta">v0.4.0 · macOS 14+ · Apple Silicon</p>
+    <p class="meta">v0.5.0 · macOS 14+ · Apple Silicon</p>
     <p class="notice">
       <span class="zh"><b>首次打开需要放行一次。</b>这个应用没有 Apple 开发者签名，macOS 会拦下它 —— 这是预期行为，不是文件损坏。放行步骤见下面的「安装」，一步一步都写清了。</span>
       <span class="en"><b>macOS will block the first launch.</b> The app is not signed with an Apple Developer certificate — that is expected behaviour, not a corrupted file. The “Install” section below walks through it.</span>
@@ -246,6 +246,10 @@
       <li>
         <b><span class="zh">界面里能改一切，保存前自动备份</span><span class="en">Everything editable, with automatic backups</span></b>
         <span class="d"><span class="zh">浏览、搜索、改名、删除、重画形状、改动作、排队、禁用，都不用再手改 JSON。覆盖配置前旧版本会存进 Backups（各留最近 10 份）。</span><span class="en">Browse, search, rename, delete, redraw a shape, change an action, reorder, disable — no hand-editing JSON. Before a file is overwritten the old version goes into Backups (last 10 kept).</span></span>
+      </li>
+      <li>
+        <b><span class="zh">访达右键菜单，常用动作一步到位</span><span class="en">A Finder right-click menu for everyday actions</span></b>
+        <span class="d"><span class="zh">右键新建文本 / Markdown / CSV 文件或文件夹、复制路径（按住 Option 用 Windows 风格）、在此处打开终端、在编辑器或终端中打开。设置里的「访达菜单」页可以逐项开关、拖动排序并选择默认应用；首次使用需先启用访达扩展。</span><span class="en">Right-click to create a text, Markdown or CSV file or a folder, copy the path (hold Option for Windows style), open Terminal here, or open in your editor or terminal. The Finder Menu pane lets you toggle and reorder items and pick the default apps; enable the Finder extension once before first use.</span></span>
       </li>
       <li>
         <b><span class="zh">兼容 WGestures 配置，一键导入</span><span class="en">WGestures-compatible, one-click import</span></b>
