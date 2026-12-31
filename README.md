@@ -313,6 +313,7 @@ make lint && make test
 | [`docs/RELEASE-CHECKLIST-0.2.0.md`](docs/RELEASE-CHECKLIST-0.2.0.md) | 0.2.0 发版的打勾清单：发版前回归测试 + 发版步骤（做完即归档） |
 | [`docs/RELEASE-CHECKLIST-0.3.0.md`](docs/RELEASE-CHECKLIST-0.3.0.md) | 0.3.0 发版的打勾清单：双语/改名回归 + 发版步骤（做完即归档） |
 | [`docs/RELEASE-CHECKLIST-0.4.0.md`](docs/RELEASE-CHECKLIST-0.4.0.md) | 0.4.0 发版的打勾清单：App Store 遮挡修复回归 + 发版步骤（做完即归档） |
+| [`docs/RELEASE-CHECKLIST-0.5.0.md`](docs/RELEASE-CHECKLIST-0.5.0.md) | 0.5.0 发版的打勾清单：访达右键菜单与方向键录制回归 + 发版步骤（做完即归档） |
 | [`docs/INSTALL.md`](docs/INSTALL.md) | **安装说明**：Gatekeeper 放行、授权辅助功能、卸载、常见问题 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 每个版本值得用户知道的变化 |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | 构建方式、提交前清单、必须遵守的约定 |
