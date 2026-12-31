@@ -49,6 +49,7 @@ Rosetta。
 | 修复 | **识别改成按「形状结构」判别**（2026-10-06）：L 形不再因横不够长而漏识别、三段手势不再按横的长短在 Enter / Minimize 之间跳 | ✅ 已实机验收 + 284 项单测全绿（提交 `26d6a9d`，详见 §21） |
 | 修复 | **「松手后动作偶尔慢半拍」**（2026-10-06）：规则变更与目录刷新拆开、索引构建移出主线程；顺带让用户输入导致的 tap 停用立刻恢复 | ✅ 已实机验收（提交 `71d2fb0`，详见 §21） |
 | 修复 | **主线程被辅助功能调用卡死 + 菜单栏崩溃**（2026-10-06 事故二，发布阻断级）：Web 搜索手势把主线程卡 47 秒、随后在 `menuWillOpen` 上崩溃 | ✅ 已修复（详见 §22）；`check-appkit-isolation.py` 扩到协议回调，新增 2 项单测 |
+| 访达菜单 | **访达右键菜单（参照闪电右键红框 5 项）**：新建文件/文件夹、复制路径、打开终端、编辑器/终端打开 + 设置「访达菜单」页；P0 已验证自签名 Finder Sync 扩展可用 | ✅ 已实机验收（2027-01-01，子龙使用两天确认；[`PLAN-2026-12-26.md`](PLAN-2026-12-26.md)） |
 
 **可以日常使用的程度**：右键基本手势全部工作 —— 识别、执行命令、轨迹与手势名实时显示、
 命中变绿淡出、未识别不弹菜单、急停快捷键；**并且改手势不再需要手改 JSON**：
@@ -392,7 +393,7 @@ Web 搜索手势 → 主线程**同步**调辅助功能 API 取窗口标题，�
 | [`reference/PERFORMANCE.md`](reference/PERFORMANCE.md) | 改事件拦截器、加实时渲染之前 |
 | [`reference/LAUNCH-AT-LOGIN.md`](reference/LAUNCH-AT-LOGIN.md) | 改开机自启之前 |
 | [`reference/APP-ICON.md`](reference/APP-ICON.md) | 换图标之前 |
-| [`PLAN.md`](PLAN.md)、[`PLAN-2026-10-06.md`](PLAN-2026-10-06.md)、[`PLAN-2026-10-06-i18n.md`](PLAN-2026-10-06-i18n.md)、[`PLAN-2026-10-18.md`](PLAN-2026-10-18.md)、[`PLAN-2026-10-22.md`](PLAN-2026-10-22.md)、[`PLAN-2026-11-17-AB-0.3.0.md`](PLAN-2026-11-17-AB-0.3.0.md)、[`OPEN-SOURCE-PLAN.md`](OPEN-SOURCE-PLAN.md) | 当初批准的方案存档，**不再更新** |
+| [`PLAN.md`](PLAN.md)、[`PLAN-2026-10-06.md`](PLAN-2026-10-06.md)、[`PLAN-2026-10-06-i18n.md`](PLAN-2026-10-06-i18n.md)、[`PLAN-2026-10-18.md`](PLAN-2026-10-18.md)、[`PLAN-2026-10-22.md`](PLAN-2026-10-22.md)、[`PLAN-2026-11-17-AB-0.3.0.md`](PLAN-2026-11-17-AB-0.3.0.md)、[`PLAN-2026-12-26.md`](PLAN-2026-12-26.md)、[`OPEN-SOURCE-PLAN.md`](OPEN-SOURCE-PLAN.md) | 当初批准的方案存档，**不再更新** |
 | [`RELEASE-CHECKLIST-0.2.0.md`](RELEASE-CHECKLIST-0.2.0.md)、[`RELEASE-CHECKLIST-0.3.0.md`](RELEASE-CHECKLIST-0.3.0.md) | 当次发版的可执行清单（做完即归档） |
 | [`release-notes/`](release-notes/) | 对外发布的版本说明 |
 | [`INSTALL.md`](INSTALL.md) | 安装与 Gatekeeper 放行 |

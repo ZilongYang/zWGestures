@@ -54,9 +54,50 @@ settings:
       CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
 
 targets:
+  zWGesturesFinder:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: zWGesturesFinder
+        excludes:
+          - "Info.plist"
+          - "zWGesturesFinder.entitlements"
+      # 只把纯 Foundation 的配置/动作契约编进扩展，不引入主 App 的 L10n 与 AppKit 层。
+      - path: ZWGCore/Sources/ZWGCore/FinderMenu/FinderMenuConfig.swift
+      - path: ZWGCore/Sources/ZWGCore/FinderMenu/FinderActionPlanner.swift
+    info:
+      path: zWGesturesFinder/Info.plist
+      properties:
+        CFBundleName: zWGesturesFinder
+        CFBundleDisplayName: zWGestures Finder
+        CFBundleExecutable: $(EXECUTABLE_NAME)
+        CFBundleIdentifier: $(PRODUCT_BUNDLE_IDENTIFIER)
+        CFBundlePackageType: XPC!
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: zh-Hans
+        LSMinimumSystemVersion: "14.0"
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSyncExtension
+    entitlements:
+      path: zWGesturesFinder/zWGesturesFinder.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.files.user-selected.read-write: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.zilongyang.zwgestures.FinderSync
+        PRODUCT_NAME: zWGesturesFinder
+        SWIFT_STRICT_CONCURRENCY: complete
+
   zWGestures:
     type: application
     platform: macOS
+    dependencies:
+      - target: zWGesturesFinder
+        embed: true
+        codeSign: true
     sources:
       - path: zWGestures
         excludes:
@@ -100,6 +141,12 @@ targets:
         NSHighResolutionCapable: true
         # 英文兜底：中文环境由 `Resources/zh-Hans.lproj/InfoPlist.strings` 覆盖（系统按语言挑）。
         NSAppleEventsUsageDescription: zWGestures needs to control other apps through AppleScript or shell scripts in order to run the commands you assign to gestures.
+        # 访达扩展回传右键动作走自定义 URL scheme（扩展在沙盒里发不了跨进程通知）。
+        CFBundleURLTypes:
+          - CFBundleTypeRole: Viewer
+            CFBundleURLName: io.github.zilongyang.zwgestures
+            CFBundleURLSchemes:
+              - zwgestures
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.zilongyang.zwgestures

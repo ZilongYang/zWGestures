@@ -13,6 +13,8 @@ final class SettingsCoordinator {
     let model: SettingsModel
     /// The `prefs.json` half of the window.
     let preferences: PreferencesModel
+    /// The `finder.json` half of the window（访达右键菜单布局与工具设置）。
+    let finderMenu: FinderMenuSettingsModel
 
     private let config: ConfigController
     private let engine: EngineController
@@ -24,12 +26,14 @@ final class SettingsCoordinator {
         self.engine = engine
         self.model = SettingsModel(config: config.config)
         self.preferences = PreferencesModel(preferences: config.preferences)
+        self.finderMenu = FinderMenuSettingsModel(config: config.finderMenu)
     }
 
     /// Picks up a fresh configuration, e.g. after a legacy re-import from the menu bar.
     func reloadFromConfig() {
         model.load(config: config.config)
         preferences.load(preferences: config.preferences)
+        finderMenu.load(config: config.finderMenu)
     }
 
     /// Suspends the gesture engine while the user draws a shape in the editor.
@@ -91,7 +95,8 @@ final class SettingsCoordinator {
     func save() -> Bool {
         let gestureEdits = model.isDirty
         let preferenceEdits = preferences.isDirty
-        guard gestureEdits || preferenceEdits else { return true }
+        let finderEdits = finderMenu.isDirty
+        guard gestureEdits || preferenceEdits || finderEdits else { return true }
 
         if let problem = preferences.validationError {
             presentFailure(title: L10n.text(.dialogPreferencesInvalid), reason: problem, path: config.store.preferencesURL.path)
@@ -104,6 +109,9 @@ final class SettingsCoordinator {
             }
             if preferenceEdits {
                 try config.store.savePreferences(preferences.editedPreferences)
+            }
+            if finderEdits {
+                try config.store.saveFinderMenu(finderMenu.editedConfig)
             }
         } catch {
             Log.config.error("设置界面保存失败：\(error.localizedDescription, privacy: .public)")
@@ -123,6 +131,10 @@ final class SettingsCoordinator {
             config.adopt(preferences: preferences.editedPreferences)
             preferences.markSaved()
         }
+        if finderEdits {
+            config.adopt(finderMenu: finderMenu.editedConfig)
+            finderMenu.markSaved()
+        }
 
         // 语言可能刚被改过：界面文案是渲染时取的，得让窗口重新读一遍。
         reloadFromConfig()
@@ -134,9 +146,11 @@ final class SettingsCoordinator {
 
         let gestureCount = model.totalIntentCount
         let timeout = config.preferences.startDragTimeout
+        let enabledFinderCount = finderMenu.rows.filter { $0.enabled }.count
         Log.config.notice("""
             设置界面已保存：手势 \(gestureCount, privacy: .public) 条，\
-            起始超时 \(timeout, privacy: .public) ms
+            起始超时 \(timeout, privacy: .public) ms，\
+            访达菜单 \(enabledFinderCount, privacy: .public) 项启用
             """)
         return true
     }

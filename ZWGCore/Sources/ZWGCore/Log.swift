@@ -27,4 +27,5 @@ public enum Log {
     public static let action = Logger(subsystem: subsystem, category: "action")
     public static let overlay = Logger(subsystem: subsystem, category: "overlay")
     public static let ui = Logger(subsystem: subsystem, category: "ui")
+    public static let finder = Logger(subsystem: subsystem, category: "finder")
 }

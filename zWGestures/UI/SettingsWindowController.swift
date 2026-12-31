@@ -17,6 +17,8 @@ final class SettingsWindowController {
     private var gestureEditor: GestureEditorModel?
     /// The full-screen shape recorder, alive only while recording.
     private var shapeRecorder: StrokeRecordingOverlay?
+    /// 访达扩展的启停与状态（设置页「访达菜单」用）。
+    private let finderExtension = FinderExtensionController()
 
     init(coordinator: SettingsCoordinator) {
         self.coordinator = coordinator
@@ -32,6 +34,7 @@ final class SettingsWindowController {
         let window = window ?? makeWindow()
         self.window = window
         applyLanguageChange()
+        finderExtension.refresh()
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
     }
@@ -68,6 +71,8 @@ final class SettingsWindowController {
         SettingsPanel(
             model: coordinator.model,
             preferences: coordinator.preferences,
+            finderMenu: coordinator.finderMenu,
+            finderExtension: finderExtension,
             onEdit: { [weak self] index, name in
                 self?.coordinator.promptRename(intentAt: index, currentName: name)
             },

@@ -44,6 +44,8 @@ public final class ConfigStore: @unchecked Sendable {
 
     public var configURL: URL { directory.appendingPathComponent("config.json") }
     public var preferencesURL: URL { directory.appendingPathComponent("prefs.json") }
+    /// 访达右键菜单配置。独立文件，避免往兼容原版格式的 `config.json` / `prefs.json` 里加扩展键。
+    public var finderMenuURL: URL { directory.appendingPathComponent("finder.json") }
 
     /// Previous copies of the files above, taken just before they are overwritten.
     ///
@@ -91,6 +93,28 @@ public final class ConfigStore: @unchecked Sendable {
         try ensureDirectory()
         backUpIfPresent(preferencesURL, label: "prefs")
         try WGConfigCodec.encodePreferences(preferences).write(to: preferencesURL, options: .atomic)
+    }
+
+    // MARK: - Finder menu
+
+    /// 读取 `finder.json`；文件不存在或解析失败时回落到出厂默认（失败会记日志，不阻塞启动）。
+    public func loadFinderMenu() -> FinderMenuConfig {
+        guard fileManager.fileExists(atPath: finderMenuURL.path) else {
+            return FinderMenuConfig.default
+        }
+        do {
+            return try FinderMenuConfig.decode(try Data(contentsOf: finderMenuURL))
+        } catch {
+            Log.config.error("finder.json 解析失败，使用默认值：\(error.localizedDescription, privacy: .public)")
+            return FinderMenuConfig.default
+        }
+    }
+
+    public func saveFinderMenu(_ config: FinderMenuConfig) throws {
+        try ensureDirectory()
+        backUpIfPresent(finderMenuURL, label: "finder")
+        try config.encodedData().write(to: finderMenuURL, options: .atomic)
+        Log.config.notice("访达菜单配置已保存：\(self.finderMenuURL.path, privacy: .public)")
     }
 
     // MARK: - Backups

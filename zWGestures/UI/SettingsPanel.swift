@@ -14,6 +14,10 @@ struct SettingsPanel: View {
     @ObservedObject var model: SettingsModel
     /// The `prefs.json` half, shown when the 偏好设置 section is selected.
     @ObservedObject var preferences: PreferencesModel
+    /// The `finder.json` half, shown when the 访达菜单 section is selected.
+    @ObservedObject var finderMenu: FinderMenuSettingsModel
+    /// 内嵌 Finder Sync 扩展的状态与启停。
+    @ObservedObject var finderExtension: FinderExtensionController
 
     /// Which half of the window is on screen.
     ///
@@ -24,12 +28,14 @@ struct SettingsPanel: View {
     enum Pane: String, CaseIterable, Identifiable {
         case gestures
         case preferences
+        case finderMenu
 
         var id: String { rawValue }
         var title: String {
             switch self {
             case .gestures: L10n.text(.settingsTabTargets)
             case .preferences: L10n.text(.settingsTabPreferences)
+            case .finderMenu: L10n.text(.settingsTabFinderMenu)
             }
         }
     }
@@ -69,7 +75,9 @@ struct SettingsPanel: View {
     /// Dragging is only offered with an empty search box: a filtered list shows a subset of rows,
     /// so a drop position would not correspond to where the user sees the row land.
     /// Either half having pending edits means there is something to save.
-    private var hasPendingEdits: Bool { model.isDirty || preferences.isDirty }
+    private var hasPendingEdits: Bool {
+        model.isDirty || preferences.isDirty || finderMenu.isDirty
+    }
 
     private var canReorder: Bool { model.query.trimmingCharacters(in: .whitespaces).isEmpty }
 
@@ -100,6 +108,9 @@ struct SettingsPanel: View {
             onDirtyChange(hasPendingEdits)
         }
         .onChange(of: preferences.isDirty) { _, _ in
+            onDirtyChange(hasPendingEdits)
+        }
+        .onChange(of: finderMenu.isDirty) { _, _ in
             onDirtyChange(hasPendingEdits)
         }
     }
@@ -136,7 +147,7 @@ struct SettingsPanel: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
-            .frame(width: 200)
+            .frame(width: 300)
             // 分段选择器是 AppKit 控件：只改标签文字、不改 tag 时 SwiftUI 不会重建它，
             // 于是切换界面语言后这两个标签会停在旧语言上（2026-10-06 作者验收亲眼所见）。
             // 用 `id` 把它标记成「换语言就是另一个控件」；只重建这一个控件，
@@ -149,7 +160,7 @@ struct SettingsPanel: View {
                     .font(.caption)
                     .foregroundStyle(.orange)
             } else if justSaved {
-                Label(L10n.format(.settingsSavedToFormat, "config.json"), systemImage: "checkmark.circle.fill")
+                Label(L10n.format(.settingsSavedToFormat, savedFileName), systemImage: "checkmark.circle.fill")
                     .font(.caption)
                     .foregroundStyle(.green)
             }
@@ -164,6 +175,16 @@ struct SettingsPanel: View {
             return L10n.format(.settingsCountsFormat, model.targets.count, model.totalIntentCount)
         case .preferences:
             return L10n.text(.settingsPreferencesSubtitle)
+        case .finderMenu:
+            return L10n.text(.settingsFinderMenuSubtitle)
+        }
+    }
+
+    private var savedFileName: String {
+        switch section {
+        case .gestures: "config.json"
+        case .preferences: "prefs.json"
+        case .finderMenu: "finder.json"
         }
     }
 
@@ -183,6 +204,8 @@ struct SettingsPanel: View {
             }
         case .preferences:
             PreferencesPane(model: preferences)
+        case .finderMenu:
+            FinderMenuPane(model: finderMenu, extensionController: finderExtension)
         }
     }
 
@@ -467,6 +490,7 @@ struct SettingsPanel: View {
             Button(L10n.text(.settingsDiscard)) {
                 model.revert()
                 preferences.revert()
+                finderMenu.revert()
                 onRevert()
             }
             .disabled(!hasPendingEdits)
@@ -480,6 +504,13 @@ struct SettingsPanel: View {
     }
 
     private var footerText: String {
+        if section == .finderMenu {
+            var parts: [String] = [L10n.text(.finderMenuOrderNote)]
+            parts.append(L10n.format(.settingsBuildFormat, BuildInfo.buildStamp))
+            let configPath = (ConfigStore.defaultDirectory.path as NSString).abbreviatingWithTildeInPath
+            parts.append(L10n.format(.settingsStoredAtFormat, configPath))
+            return parts.joined(separator: " · ")
+        }
         var parts: [String] = []
         if let name = model.selectedTargetName {
             parts.append(L10n.format(.settingsCurrentFormat, name))

@@ -41,6 +41,10 @@
   都是向上，后者多按一个左键），这种不会被误报。真冲突会标橙，拖拽或右键菜单即可调顺序。
 - **界面里能改一切，保存前自动备份。** 浏览/搜索/改名/删除/重画形状/改动作/排队/禁用，都不用再手改
   JSON；每次覆盖 `config.json` / `prefs.json` 之前，旧版本会存进 `Backups/`（各留最近 10 份）。
+- **访达右键菜单工具。** 在访达里右键即可：新建文件（文本 `.txt` / Markdown `.md` / CSV `.csv`）、
+  新建文件夹、复制路径（按住 Option 复制 Windows 风格）、在此处打开终端、在编辑器 / 终端中打开。
+  设置里的「访达菜单」页可以逐项开关、拖动排序、全部启用/禁用、重置顺序，并选择默认编辑器与终端。
+  首次需要在「访达菜单」页点一下「启用访达扩展」。
 - **兼容 WGestures 配置，一键导入。** 首次启动自动导入，也可以随时从菜单栏手动重新导入；
   **原版目录只读，绝不改写**。
 
@@ -108,12 +112,15 @@ zWGestures/             App target（生命周期、菜单栏、UI、资源）
   App/                  启动、菜单栏、配置装载、开机自启（LoginItem）
   Input/                EventTap、手势状态机、急停
   Action/               命令执行（按键 / Shell / Web 搜索）
+  Finder/               访达右键菜单：动作执行、配置桥接、扩展状态
   Overlay/              轨迹与手势名可视化
   Target/               前台应用探测与目标解析
   UI/                   调试面板
+zWGesturesFinder/       Finder Sync 扩展 target（沙盒；读配置生成右键菜单并回传动作）
 ZWGCore/                SwiftPM 包：可测试的核心逻辑
   Sources/ZWGCore/      Config（模型/编解码/导入）、Recog（识别）、
-                        Input（引擎）、Action（命令规划）、Target、Overlay
+                        Input（引擎）、Action（命令规划）、Target、Overlay、
+                        FinderMenu（访达菜单配置与动作规划）
   Tests/ZWGCoreTests/   单元测试（用 `swift test` 运行）
 project.yml             XcodeGen 工程定义（zWGestures.xcodeproj 由它生成）
 ```
@@ -192,6 +199,9 @@ WGestures 2 是一款出色的鼠标手势工具。它的「手势＝操作步�
   而且**每更新一版都要重新授权一次辅助功能**。
 - **触发矩阵编辑、边角与滚轮触发尚未实现。** 这类手势在列表里默认隐藏。
 - **手势分组、动画回放尚未实现。**
+- **访达右键菜单要求单独启用访达扩展**（设置 › 访达菜单 › 启用访达扩展）；只在本机用项目自签名证书验证过，
+  `make dist` 的 ad-hoc 分发版里扩展能否加载尚未验证。右键菜单覆盖 `/Users`、`/Applications`、`/Volumes`
+  下的目录。
 
 ## 开发约定
 
@@ -202,7 +212,8 @@ WGestures 2 是一款出色的鼠标手势工具。它的「手势＝操作步�
 会继承隔离，Swift 便会在入口插入主 actor 运行时检查；而 AppKit 的**跟踪区域 / 命中测试**路径会在那个
 检查上崩（崩溃报告 `zWGestures-2026-09-28-211050.ips`）。纯几何/谓词覆写（`isFlipped`、`hitTest`、
 `acceptsFirstResponder`、`canBecomeKeyView`、`canBecomeKey`、`canBecomeMain`、`menu(for:)`）一律写
-`nonisolated`。`make test` 会先跑 `scripts/check-appkit-isolation.py` 拦下漏标的；单独跑用 `make lint`。
+`nonisolated`。`make test` 会先跑 `scripts/check-appkit-isolation.py`（主 App 与访达扩展一起扫）拦下漏标的；
+单独跑用 `make lint`。
 
 **② 不要在 `Timer` 的 block 里碰 actor 隔离的状态。** `Timer.scheduledTimer` 的 block 是 `@Sendable`
 闭包，从里面访问 `@MainActor` 的状态会迫使编译器插入 `MainActor.assumeIsolated`。这个运行时断言在本
@@ -297,6 +308,7 @@ make lint && make test
 | [`docs/PLAN-2026-10-18.md`](docs/PLAN-2026-10-18.md) | 「轨迹不跟手 + 折线手势偶发不识别」的批准方案**原样存档**：第 1 步录制链路埋点（进行中），第 2/3 步等数据 |
 | [`docs/PLAN-2026-10-22.md`](docs/PLAN-2026-10-22.md) | 「划手势卡」的批准项**原样存档**：改用 Release 构建并安装，附实测前后对比与「空闲 CPU 反升」的事后补记 |
 | [`docs/PLAN-2026-11-17-AB-0.3.0.md`](docs/PLAN-2026-11-17-AB-0.3.0.md) | 纯 v0.3.0 的 A/B 对照：安装记录（官方二进制 + 本机证书重签）、测试协议与回滚命令 |
+| [`docs/PLAN-2026-12-26.md`](docs/PLAN-2026-12-26.md) | **访达右键菜单**（参照闪电右键红框 5 项）的批准方案**原样存档**：自签名 Finder Sync 扩展可行性验证（P0）与实施补记 |
 | [`docs/BUG-2026-12-22-appstore-payment-sheet-occluded.md`](docs/BUG-2026-12-22-appstore-payment-sheet-occluded.md) | macOS 27 App Store 购买确认框被常驻透明叠加窗遮挡的修复记录与验收结果 |
 | [`docs/RELEASE-CHECKLIST-0.2.0.md`](docs/RELEASE-CHECKLIST-0.2.0.md) | 0.2.0 发版的打勾清单：发版前回归测试 + 发版步骤（做完即归档） |
 | [`docs/RELEASE-CHECKLIST-0.3.0.md`](docs/RELEASE-CHECKLIST-0.3.0.md) | 0.3.0 发版的打勾清单：双语/改名回归 + 发版步骤（做完即归档） |

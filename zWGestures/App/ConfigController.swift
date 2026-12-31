@@ -29,6 +29,7 @@ final class ConfigController {
     let store: ConfigStore
     private(set) var config = WGConfig()
     private(set) var preferences = WGPreferences()
+    private(set) var finderMenu = FinderMenuConfig.default
     private(set) var status: Status = .empty
     private(set) var warnings: [String] = []
 
@@ -92,6 +93,7 @@ final class ConfigController {
         L10n.setLanguage(
             WGLanguagePreference.resolve(preference: store.loadPreferences().language)
         )
+        finderMenu = store.loadFinderMenu()
 
         switch ConfigBootstrapper.decide(
             hasConfig: store.hasConfig,
@@ -118,6 +120,7 @@ final class ConfigController {
             config = result.config
             warnings = result.warnings
             preferences = store.loadPreferences()
+            finderMenu = store.loadFinderMenu()
             applyLanguage(from: preferences)
             status = .loaded(intents: intentCount)
         } catch {
@@ -241,6 +244,12 @@ final class ConfigController {
     func adopt(preferences newPreferences: WGPreferences) {
         preferences = newPreferences
         applyLanguage(from: newPreferences)
+        onStateChange?()
+    }
+
+    /// Takes over `finder.json` that was edited in the settings window and already written to disk.
+    func adopt(finderMenu newFinderMenu: FinderMenuConfig) {
+        finderMenu = newFinderMenu
         onStateChange?()
     }
 

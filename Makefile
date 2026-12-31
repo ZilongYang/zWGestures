@@ -87,7 +87,7 @@ dist:
 
 ## Source-level guards that unit tests cannot express (see docs/ROADMAP.md §8)
 lint:
-	@python3 scripts/check-appkit-isolation.py
+	@python3 scripts/check-appkit-isolation.py zWGestures zWGesturesFinder
 
 ## Run the SwiftPM unit tests for the ZWGCore package
 test: lint

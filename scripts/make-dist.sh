@@ -93,6 +93,16 @@ archs=$(lipo -archs "$APP/Contents/MacOS/zWGestures")
 [ "$archs" = "arm64" ] || fail "架构是 $archs，应为 arm64"
 ok "架构 arm64"
 
+# 内嵌的 Finder Sync 扩展：必须真的在 PlugIns 里、架构正确、且不带调试 entitlement。
+APPEX="$APP/Contents/PlugIns/zWGesturesFinder.appex"
+[ -d "$APPEX" ] || fail "产物里没有 Finder Sync 扩展：$APPEX"
+ext_archs=$(lipo -archs "$APPEX/Contents/MacOS/zWGesturesFinder")
+[ "$ext_archs" = "arm64" ] || fail "访达扩展架构是 $ext_archs，应为 arm64"
+if codesign -d --entitlements - "$APPEX" 2>/dev/null | grep -q "get-task-allow"; then
+  fail "访达扩展带着 com.apple.security.get-task-allow，不该分发"
+fi
+ok "访达扩展已嵌入（arm64，无调试 entitlement）"
+
 built=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist")
 [ "$built" = "$VERSION" ] || fail "产物版本 $built 与 project.yml 的 $VERSION 不一致"
 ok "版本 $built"

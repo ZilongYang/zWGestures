@@ -389,6 +389,64 @@ public enum L10n {
         case settingsRunOnRecognise
         case settingsEditRowHelp
 
+        // MARK: 访达右键菜单
+        case settingsTabFinderMenu
+        case settingsFinderMenuSubtitle
+        case finderMenuItemNewFile
+        case finderMenuItemNewFileDetail
+        case finderMenuItemNewFolder
+        case finderMenuItemNewFolderDetail
+        case finderMenuItemCopyPath
+        case finderMenuItemCopyPathDetail
+        case finderMenuItemOpenTerminalHere
+        case finderMenuItemOpenTerminalHereDetail
+        case finderMenuItemOpenInEditorOrTerminal
+        case finderMenuItemOpenInEditorOrTerminalDetail
+        case finderNewFileTxt
+        case finderNewFileMarkdown
+        case finderNewFileCSV
+        case finderNewFileGenericFormat
+        case finderUntitled
+        case finderUntitledFolder
+        case finderMenuLayoutSection
+        case finderMenuLayoutDetail
+        case finderMenuEnableAll
+        case finderMenuDisableAll
+        case finderMenuResetOrder
+        case finderMenuOrderNote
+        case finderMenuToolsSection
+        case finderMenuToolsDetail
+        case finderMenuDefaultEditor
+        case finderMenuDefaultTerminal
+        case finderMenuAutoDetect
+        case finderMenuAutoDetectedFormat
+        case finderMenuAutoDetectNone
+        case finderMenuChooseEditorTitle
+        case finderMenuChooseTerminalTitle
+        case finderMenuChooseApplication
+        case finderMenuEditorHelp
+        case finderMenuTerminalHelp
+        case finderMenuNoEditorsDetected
+        case finderMenuExtensionSection
+        case finderMenuExtensionEnabled
+        case finderMenuExtensionDisabled
+        case finderMenuExtensionNotFound
+        case finderMenuExtensionUnknown
+        case finderMenuExtensionEnable
+        case finderMenuExtensionOpenSettings
+        case finderMenuExtensionHelp
+        case finderMenuRefresh
+        case finderMenuExtensionEnableFailed
+        case finderMenuExtensionEnableFailedDetail
+        case finderErrorTitle
+        case finderErrorCreateFileFormat
+        case finderErrorCreateFolderFormat
+        case finderErrorOpenFormat
+        case finderErrorNoTerminal
+        case finderErrorNoTargetDirectory
+        case finderErrorNoXcode
+        case finderErrorNoFilesToOpen
+
         // MARK: 列表里显示的形状与命令（ZWGCore 展示层）
         case displayDirectionUp
         case displayDirectionDown
@@ -779,6 +837,79 @@ public enum L10n {
             case .settingsInheritedRowHelp: ("这条手势属于「全局」手势集，在这里只读。点一下跳到全局去修改。", "This gesture belongs to the General set and is read-only here. Click to jump there and edit it.")
             case .settingsRunOnRecognise: ("识别即执行", "Run when recognised")
             case .settingsEditRowHelp: ("编辑手势形状与动作（双击这一行也可以）", "Edit the shape and action (double-clicking the row works too)")
+
+            // 访达右键菜单
+            case .settingsTabFinderMenu: ("访达菜单", "Finder Menu")
+            case .settingsFinderMenuSubtitle:
+                ("访达右键菜单的显示项、顺序与默认工具", "Items, order and default tools for Finder’s right-click menu")
+            case .finderMenuItemNewFile: ("新建文件", "New File")
+            case .finderMenuItemNewFileDetail:
+                ("在访达右键里新建文本、Markdown 或 CSV 文件", "Create a text, Markdown or CSV file from Finder’s right-click menu")
+            case .finderMenuItemNewFolder: ("新建文件夹", "New Folder")
+            case .finderMenuItemNewFolderDetail:
+                ("在所选文件夹或当前位置新建文件夹", "Create a folder inside the selected folder or current folder")
+            case .finderMenuItemCopyPath: ("复制路径", "Copy Path")
+            case .finderMenuItemCopyPathDetail:
+                ("复制所选项目或当前文件夹的路径；按住 Option 复制 Windows 风格", "Copy the path of the selected items or current folder; hold Option for Windows style")
+            case .finderMenuItemOpenTerminalHere: ("在此处打开终端", "Open Terminal Here")
+            case .finderMenuItemOpenTerminalHereDetail:
+                ("以当前文件夹为工作目录打开默认终端", "Open the default terminal at the current folder")
+            case .finderMenuItemOpenInEditorOrTerminal: ("在编辑器 / 终端中打开", "Open in Editor / Terminal")
+            case .finderMenuItemOpenInEditorOrTerminalDetail:
+                ("用默认编辑器打开文件或项目；没有可用编辑器时回退到终端", "Open files or projects in the default editor; falls back to the terminal when no editor is available")
+            case .finderNewFileTxt: ("文本文件 (.txt)", "Text File (.txt)")
+            case .finderNewFileMarkdown: ("Markdown 文件 (.md)", "Markdown (.md)")
+            case .finderNewFileCSV: ("CSV 文件 (.csv)", "CSV (.csv)")
+            case .finderNewFileGenericFormat: ("%@ 文件", "%@ File")
+            case .finderUntitled: ("未命名", "Untitled")
+            case .finderUntitledFolder: ("未命名文件夹", "Untitled Folder")
+            case .finderMenuLayoutSection: ("菜单布局", "Menu Layout")
+            case .finderMenuLayoutDetail:
+                ("勾选要显示在访达右键里的项目，拖动调整顺序", "Toggle the items shown in Finder’s right-click menu, and drag to reorder")
+            case .finderMenuEnableAll: ("全部启用", "Enable All")
+            case .finderMenuDisableAll: ("全部禁用", "Disable All")
+            case .finderMenuResetOrder: ("重置顺序", "Reset Order")
+            case .finderMenuOrderNote: ("顺序即右键菜单里的显示顺序", "The order here is the order shown in Finder’s context menu")
+            case .finderMenuToolsSection: ("工具设置", "Tool Settings")
+            case .finderMenuToolsDetail:
+                ("「在此处打开终端」与「在编辑器 / 终端中打开」使用的默认应用", "Default apps used by Open Terminal Here and Open in Editor / Terminal")
+            case .finderMenuDefaultEditor: ("默认编辑器", "Default Editor")
+            case .finderMenuDefaultTerminal: ("默认终端", "Default Terminal")
+            case .finderMenuAutoDetect: ("自动检测", "Auto Detect")
+            case .finderMenuAutoDetectedFormat: ("自动检测（当前：%@）", "Auto Detect (currently %@)")
+            case .finderMenuAutoDetectNone: ("自动检测（未检测到）", "Auto Detect (none found)")
+            case .finderMenuChooseApplication: ("选择应用…", "Choose Application…")
+            case .finderMenuChooseEditorTitle: ("选择默认编辑器应用", "Choose the default editor")
+            case .finderMenuChooseTerminalTitle: ("选择默认终端应用", "Choose the default terminal")
+            case .finderMenuEditorHelp:
+                ("未选择时自动检测已安装的编辑器；「在编辑器 / 终端中打开」用它打开文件。", "When unset, installed editors are detected automatically; Open in Editor / Terminal uses it for files.")
+            case .finderMenuTerminalHelp:
+                ("「在此处打开终端」使用它；没有可用编辑器时也会回退到它。", "Used by Open Terminal Here and as the fallback when no editor is available.")
+            case .finderMenuNoEditorsDetected: ("未检测到常见编辑器", "No common editors detected")
+            case .finderMenuExtensionSection: ("访达扩展", "Finder Extension")
+            case .finderMenuExtensionEnabled: ("访达扩展：已启用", "Finder extension: enabled")
+            case .finderMenuExtensionDisabled: ("访达扩展：未启用", "Finder extension: disabled")
+            case .finderMenuExtensionNotFound: ("访达扩展：未注册（请重新安装应用）", "Finder extension: not registered (reinstall the app)")
+            case .finderMenuExtensionUnknown: ("访达扩展：状态未知", "Finder extension: status unknown")
+            case .finderMenuExtensionEnable: ("启用访达扩展", "Enable Finder Extension")
+            case .finderMenuExtensionOpenSettings: ("打开系统设置", "Open System Settings")
+            case .finderMenuExtensionHelp:
+                (
+                    "首次启用后，重新打开访达窗口即可看到右键菜单；若没有出现，请到「系统设置 › 登录项与扩展」里确认访达扩展已打开。",
+                    "After enabling, reopen a Finder window to see the menu; if it still does not appear, check Finder extensions in System Settings › Login Items & Extensions."
+                )
+            case .finderMenuRefresh: ("刷新状态", "Refresh Status")
+            case .finderMenuExtensionEnableFailed: ("无法自动启用访达扩展", "Could not enable the Finder extension automatically")
+            case .finderMenuExtensionEnableFailedDetail:
+                ("请到「系统设置 › 登录项与扩展」里手动打开 zWGestures 的访达扩展。", "Turn on zWGestures’s Finder extension manually in System Settings › Login Items & Extensions.")
+            case .finderErrorTitle: ("访达右键菜单操作失败", "Finder action failed")
+            case .finderErrorCreateFileFormat: ("无法创建文件：%@", "Could not create the file: %@")
+            case .finderErrorCreateFolderFormat: ("无法创建文件夹：%@", "Could not create the folder: %@")
+            case .finderErrorOpenFormat: ("无法打开「%@」", "Could not open “%@”")
+            case .finderErrorNoTerminal: ("找不到可用的终端应用", "No terminal application is available")
+            case .finderErrorNoTargetDirectory: ("找不到目标文件夹", "The target folder could not be determined")
+            case .finderErrorNoXcode: ("找不到 Xcode，无法打开项目", "Xcode could not be found to open the project")
+            case .finderErrorNoFilesToOpen: ("没有可打开的项目", "There is nothing to open")
 
             // 展示层
             case .displayDirectionUp: ("上", "Up")

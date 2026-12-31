@@ -8,6 +8,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var settings: SettingsWindowController?
     private var config: ConfigController?
     private var appDirectory: AppDirectory?
+    private var finderBridge: FinderMenuBridge?
+    /// 应用通过 URL scheme 被启动时，`open` 回调可能早于 `didFinishLaunching` 里创建桥接器。
+    private var pendingFinderURLs: [URL] = []
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         Log.app.notice("""
@@ -34,6 +37,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             settings: settings,
             loginItem: LoginItem()
         )
+        let finderBridge = FinderMenuBridge(runner: FinderActionRunner()) { [weak config] in
+            (config?.finderMenu ?? .default, L10n.language)
+        }
 
         self.config = config
         self.appDirectory = appDirectory
@@ -41,12 +47,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.debugHUD = debugHUD
         self.settings = settings
         self.statusItemController = statusItemController
+        self.finderBridge = finderBridge
 
         let hadConfig = config.store.hasConfig
-        config.onStateChange = { [weak statusItemController, weak settings] in
+        config.onStateChange = { [weak statusItemController, weak settings, weak finderBridge] in
             statusItemController?.refresh()
             // 设置窗口里改了「界面语言」也走这条路：窗口标题与 AppKit 分段控件不会自己重绘。
             settings?.applyLanguageChange()
+            // 访达菜单配置或界面语言变了：把新配置广播给正在运行的扩展。
+            finderBridge?.broadcast()
         }
         // 菜单是个静态 NSMenu，没人刷新它就永远保持构建时的文案。少了这一句，引擎在启动后
         // 自己跑起来了，菜单栏还一直写着「等待辅助功能授权」——而这恰恰是用户最需要看准的一行。
@@ -54,6 +63,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItemController?.refresh()
         }
         config.start()
+        finderBridge.start()
+        if !pendingFinderURLs.isEmpty {
+            let urls = pendingFinderURLs
+            pendingFinderURLs = []
+            finderBridge.handle(urls: urls)
+        }
         // 先把规则集交给引擎，再启动应用目录。目录启动时会立刻刷新一次并回调一次；如果那时引擎
         // 拿到的还是空配置，就会先白白构建一份「0 条手势」的索引（启动日志里会看到两次构建，
         // 调试面板的 `idx rebuilds` 也会从 2 起跳）。顺序反过来正好只构建一次。
@@ -116,8 +131,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         Log.app.notice("zWGestures terminating")
+        finderBridge?.stop()
         // Always release the event tap before exiting, so nothing stays swallowed.
         engine?.stop()
+    }
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if let finderBridge {
+            finderBridge.handle(urls: urls)
+        } else {
+            pendingFinderURLs.append(contentsOf: urls)
+        }
     }
 }
 

@@ -17,20 +17,28 @@
 		1B715980C539EFED04C20169 /* EngineController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCAA306B3006478FA8B51C30 /* EngineController.swift */; };
 		1D96047CAB4FEF028345ECDA /* MonotonicClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 126D92BFBFA3E4B274393D35 /* MonotonicClock.swift */; };
 		20BA77DFC9FB80EF291E5C3A /* PointerEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = B06777C46F74A73BE3DFAA02 /* PointerEvent.swift */; };
+		239CF253B1150A359A6BA5D3 /* FinderAppCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 257E1650E792497DFA469CA5 /* FinderAppCatalog.swift */; };
+		23AD099B33DE3B5CE4C27644 /* FinderActionPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E32CA422401A627EF309911 /* FinderActionPlanner.swift */; };
 		270F06823612F9887ABA6342 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E67B92FE1303A703B5885A /* main.swift */; };
+		2EAF5BC1F249FA16FC74D2A9 /* FinderSyncExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 310495C624FB1C4F5330B5B0 /* FinderSyncExtension.swift */; };
 		33EC9AB2079211FF662C44D9 /* Defaults in Resources */ = {isa = PBXBuildFile; fileRef = 3BCCEA0B77FA559491055938 /* Defaults */; };
+		4626441E99BAA6F000FA7B50 /* FinderExtensionController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70871961FBC4C9B6D41D6BC3 /* FinderExtensionController.swift */; };
 		47CEC118C2B27707054F0DD8 /* ConfigBootstrapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 968EB5426BA84E62BE405BB8 /* ConfigBootstrapper.swift */; };
 		49708BA7C9C5006DFBE58DDE /* WebSearchRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89448E399658487F235019DB /* WebSearchRunner.swift */; };
 		49CAE6454474546D40CD74E1 /* EventTapController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3216492821234F47E042DD74 /* EventTapController.swift */; };
 		4A67FEDAB6F810D83EA576E0 /* OverlayPanelState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92B73DD8EC41052616EEEC26 /* OverlayPanelState.swift */; };
 		4AA1EB92D31866167A674BCA /* AppDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04F467548A3AD0F152969DB2 /* AppDirectory.swift */; };
+		4E68052570F254034CE712B9 /* FinderMenuConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19C8E5E48E1E7FA58D80B215 /* FinderMenuConfig.swift */; };
+		520E5125689AA45241D800E7 /* zWGesturesFinder.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B80F6F094D8FFE9CD8497B72 /* zWGesturesFinder.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		5633593749843878218A20A5 /* WGConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2A64E5D44D16632374E7585 /* WGConfig.swift */; };
 		57314E56B7C588769963D7D1 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = A38CA6EDB26507227D534765 /* L10n.swift */; };
 		58FD4C71B2ABD3CB65755E7E /* WGCommandPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72CE5E7190D3810B837000B3 /* WGCommandPlanner.swift */; };
 		5A09BE81C4EBCBD5316C2CD5 /* CommandEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82FE1ABE7E82BDBEFC20BF62 /* CommandEditorModel.swift */; };
 		5BC178E8C5BF03C819D95292 /* WGInputToken.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54FC8A50F77DDF46B3EC6C08 /* WGInputToken.swift */; };
 		5BC87531008908312DD2C1EF /* EventTapHealthPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C7DD080F9739A8C35EF71BC /* EventTapHealthPolicy.swift */; };
+		5E543BEFFE3FD8F5A51E4B27 /* FinderMenuConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19C8E5E48E1E7FA58D80B215 /* FinderMenuConfig.swift */; };
 		5F271E0433B7609765D9A526 /* WGPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC8DBAC8592F6FAEC6C1A76E /* WGPreferences.swift */; };
+		60A5B5965D0A28388A89A01A /* FinderActionRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62A941B29CBD78FD5B5F32AF /* FinderActionRunner.swift */; };
 		611034544BEA508CCE4CEA83 /* ConfigController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E642F91C963A1195967A57C /* ConfigController.swift */; };
 		62FA2C071BB766A1EF54510E /* CommandSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91F75EFA3ED12D76C1FDEC55 /* CommandSectionView.swift */; };
 		652D1D42C79BF864399513E3 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FB5E8F67BB7139EE8194D6FE /* InfoPlist.strings */; };
@@ -40,6 +48,7 @@
 		70892C1BD3EA6010C5F65EEE /* StrokeNormalizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C390F8040B68014AF2B56727 /* StrokeNormalizer.swift */; };
 		741E9516BCE709CA45B3479C /* WGConfigCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B3261300424B06F6A1DFA1D /* WGConfigCodec.swift */; };
 		75A267C79DF6EBC5ADFC54D0 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = BED6B7EF21C4A63D52847B55 /* Log.swift */; };
+		78B6EF856379EBF2768C15E4 /* FinderActionPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E32CA422401A627EF309911 /* FinderActionPlanner.swift */; };
 		7B436B422C1C59B67A507FB0 /* WGModifierKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 539C0147342363EA2357D96B /* WGModifierKind.swift */; };
 		7B898BD27EB38D7EB8D583BF /* SettingsWindowController.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F92AEC05105E2560C739F2 /* SettingsWindowController.swift */; };
 		7BD238A177C5ED3225C78992 /* WGKeyCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75010A7BD55B495E897BA081 /* WGKeyCode.swift */; };
@@ -47,6 +56,7 @@
 		7F10A2E67E113975A5CFC8B2 /* PreferencesModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 402DB23B894FB84DD7A2A859 /* PreferencesModel.swift */; };
 		8BB1D3773C46133ECCFD8099 /* GestureEditorModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CEF04421F6DB728B8874E30 /* GestureEditorModel.swift */; };
 		9175658C2B51C4294638F32D /* PreferencesPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4230562FD31D09A980A24E4F /* PreferencesPane.swift */; };
+		91B854AC9BDD890682D84A07 /* FinderMenuPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BA4285938B98D6B85D615D /* FinderMenuPresentation.swift */; };
 		93D50BDED8AD9F1EC9293485 /* WGTriggerMatrix.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB5A2FA9CBB86A01E460887A /* WGTriggerMatrix.swift */; };
 		946DAC3008D6703095ABAAA8 /* ShellScriptRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 295D267B8197892CBCF5B45C /* ShellScriptRunner.swift */; };
 		960C0E6B6A845CA2A6D7634C /* InputEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 571F286DEA2B2AE4976D787E /* InputEngine.swift */; };
@@ -57,9 +67,12 @@
 		A818D9E18687807FC919C00D /* WGStrokeConflict.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66A3DC1C6690D07CDB62CDF /* WGStrokeConflict.swift */; };
 		AAA7D11E8C47A9C5D9E08DE0 /* CommandExecutor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92CBA6DC86C7A9DB15273C50 /* CommandExecutor.swift */; };
 		ADD55155908459B4AC4869B8 /* GestureIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4FD6A025387147AB629B55A1 /* GestureIndex.swift */; };
+		B0383DC9A237A415721DAC2F /* FinderMenuSettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC13315F448C2502E3AAA4CD /* FinderMenuSettingsModel.swift */; };
+		B3EB3CD32173794C89C6E112 /* FinderMenuBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6FA3DA24B633D69D9EAF2419 /* FinderMenuBridge.swift */; };
 		B74F84187764E1C1B2C31B3D /* PermissionGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DD120B910B3EAAF21113B6A /* PermissionGate.swift */; };
 		BE0AB9F149CF95824F4041B9 /* TargetResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D609A7BD92EC1F5F4BA9BF0 /* TargetResolver.swift */; };
 		C050C9CB5FC43CADF7E4B46A /* WGColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AB7125FAF11D6211A6791A /* WGColor.swift */; };
+		C28B91E90B19090AB7379806 /* FinderMenuPane.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B061768B150DDE56EECBCA9 /* FinderMenuPane.swift */; };
 		C3A1F703445244BC14EB67CF /* SettingsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDF7450D4D95AE0D3DF2B5F3 /* SettingsModel.swift */; };
 		C5E35053643C3C55C6F56620 /* WGStrokeRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = B19306A631224A6F39956037 /* WGStrokeRecorder.swift */; };
 		CF2CDD7A6950349E3A2B3D14 /* PanicShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C12379C192A1DC3329C2263 /* PanicShortcut.swift */; };
@@ -82,15 +95,42 @@
 		FDF5F36C475F910B6B15D0C9 /* LegacyConfigImporter.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3411F37FC05B72B39D6837A /* LegacyConfigImporter.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		3BEB5CC15E626308055D5A50 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 92B9C98EE7D5FD1881D02036 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 739AFD2438AC165E27484468;
+			remoteInfo = zWGesturesFinder;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		88E19FA7EE27309CCA0C3B67 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				520E5125689AA45241D800E7 /* zWGesturesFinder.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		04F467548A3AD0F152969DB2 /* AppDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDirectory.swift; sourceTree = "<group>"; };
 		0DE58556186EDEF3072856D2 /* zWGestures.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = zWGestures.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		126D92BFBFA3E4B274393D35 /* MonotonicClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonotonicClock.swift; sourceTree = "<group>"; };
 		12DA2A9E0A4B348A3E72216A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		19C8E5E48E1E7FA58D80B215 /* FinderMenuConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenuConfig.swift; sourceTree = "<group>"; };
 		1B03BAF5A7173629D283714E /* SettingsPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsPanel.swift; sourceTree = "<group>"; };
 		2108BDB4F7EC5DACCFBE36D5 /* GestureEditorSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureEditorSheet.swift; sourceTree = "<group>"; };
+		257E1650E792497DFA469CA5 /* FinderAppCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderAppCatalog.swift; sourceTree = "<group>"; };
 		295D267B8197892CBCF5B45C /* ShellScriptRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShellScriptRunner.swift; sourceTree = "<group>"; };
 		2C12379C192A1DC3329C2263 /* PanicShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanicShortcut.swift; sourceTree = "<group>"; };
+		310495C624FB1C4F5330B5B0 /* FinderSyncExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderSyncExtension.swift; sourceTree = "<group>"; };
 		3216492821234F47E042DD74 /* EventTapController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTapController.swift; sourceTree = "<group>"; };
 		3381CA578E424AE9B72DA30F /* AddAppTargetSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddAppTargetSheet.swift; sourceTree = "<group>"; };
 		33C1BA84D3B9B4291F226CC4 /* StrokeStructure.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeStructure.swift; sourceTree = "<group>"; };
@@ -102,6 +142,7 @@
 		4230562FD31D09A980A24E4F /* PreferencesPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesPane.swift; sourceTree = "<group>"; };
 		4B3261300424B06F6A1DFA1D /* WGConfigCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGConfigCodec.swift; sourceTree = "<group>"; };
 		4DD120B910B3EAAF21113B6A /* PermissionGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionGate.swift; sourceTree = "<group>"; };
+		4E32CA422401A627EF309911 /* FinderActionPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderActionPlanner.swift; sourceTree = "<group>"; };
 		4E642F91C963A1195967A57C /* ConfigController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigController.swift; sourceTree = "<group>"; };
 		4FD6A025387147AB629B55A1 /* GestureIndex.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureIndex.swift; sourceTree = "<group>"; };
 		5376AF66A75D62EF0403C889 /* WindowProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WindowProbe.swift; sourceTree = "<group>"; };
@@ -113,13 +154,17 @@
 		5C7D665A6E9A709EFF4A1D19 /* WGIntentDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGIntentDisplay.swift; sourceTree = "<group>"; };
 		5C7DD080F9739A8C35EF71BC /* EventTapHealthPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTapHealthPolicy.swift; sourceTree = "<group>"; };
 		5E2F92B574B900E37E509CAF /* LaunchAgent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchAgent.swift; sourceTree = "<group>"; };
+		62A941B29CBD78FD5B5F32AF /* FinderActionRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderActionRunner.swift; sourceTree = "<group>"; };
 		65E67B92FE1303A703B5885A /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		6637F3B28D985F981FE71EC7 /* StrokeOverlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeOverlayController.swift; sourceTree = "<group>"; };
 		6680DD1AC87FC7A2188B925B /* TrailBounds.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailBounds.swift; sourceTree = "<group>"; };
 		6AD84F47ADADCB43601E2F71 /* Stroke.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stroke.swift; sourceTree = "<group>"; };
+		6FA3DA24B633D69D9EAF2419 /* FinderMenuBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenuBridge.swift; sourceTree = "<group>"; };
+		70871961FBC4C9B6D41D6BC3 /* FinderExtensionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderExtensionController.swift; sourceTree = "<group>"; };
 		72CE5E7190D3810B837000B3 /* WGCommandPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGCommandPlanner.swift; sourceTree = "<group>"; };
 		75010A7BD55B495E897BA081 /* WGKeyCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGKeyCode.swift; sourceTree = "<group>"; };
 		7993AE24CE38B6C285A5D2BD /* EventTapMask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventTapMask.swift; sourceTree = "<group>"; };
+		7B061768B150DDE56EECBCA9 /* FinderMenuPane.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenuPane.swift; sourceTree = "<group>"; };
 		7ECC7CDA01EA1FFBEEDD5B97 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		82FE1ABE7E82BDBEFC20BF62 /* CommandEditorModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandEditorModel.swift; sourceTree = "<group>"; };
 		88F93E17ED488092EFF652BE /* BuildInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildInfo.swift; sourceTree = "<group>"; };
@@ -130,6 +175,7 @@
 		92B73DD8EC41052616EEEC26 /* OverlayPanelState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OverlayPanelState.swift; sourceTree = "<group>"; };
 		92CBA6DC86C7A9DB15273C50 /* CommandExecutor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CommandExecutor.swift; sourceTree = "<group>"; };
 		968EB5426BA84E62BE405BB8 /* ConfigBootstrapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigBootstrapper.swift; sourceTree = "<group>"; };
+		A0BA4285938B98D6B85D615D /* FinderMenuPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenuPresentation.swift; sourceTree = "<group>"; };
 		A38CA6EDB26507227D534765 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
 		A81491D8DC7F824A57EA9A34 /* KeyEventPoster.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyEventPoster.swift; sourceTree = "<group>"; };
 		ABAA2D5526E8980C694B5548 /* ConfigStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConfigStore.swift; sourceTree = "<group>"; };
@@ -138,6 +184,7 @@
 		B19306A631224A6F39956037 /* WGStrokeRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGStrokeRecorder.swift; sourceTree = "<group>"; };
 		B39CB8AC93BED2227B3EB998 /* WGActionContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGActionContext.swift; sourceTree = "<group>"; };
 		B6AB7125FAF11D6211A6791A /* WGColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WGColor.swift; sourceTree = "<group>"; };
+		B80F6F094D8FFE9CD8497B72 /* zWGesturesFinder.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = zWGesturesFinder.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		B885A75F3BC161718E5B612C /* LoginItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoginItem.swift; sourceTree = "<group>"; };
 		B940BA59992E1C557CEF9EE7 /* KeyCaptureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCaptureView.swift; sourceTree = "<group>"; };
 		BCAA306B3006478FA8B51C30 /* EngineController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EngineController.swift; sourceTree = "<group>"; };
@@ -147,6 +194,7 @@
 		C36D317132AFEBDEA4B4C7CF /* StrokeCanvasView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeCanvasView.swift; sourceTree = "<group>"; };
 		C390F8040B68014AF2B56727 /* StrokeNormalizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StrokeNormalizer.swift; sourceTree = "<group>"; };
 		CC9064449516F65A9510DD1E /* DebugHUDWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebugHUDWindow.swift; sourceTree = "<group>"; };
+		DC13315F448C2502E3AAA4CD /* FinderMenuSettingsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinderMenuSettingsModel.swift; sourceTree = "<group>"; };
 		E1F92AEC05105E2560C739F2 /* SettingsWindowController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsWindowController.swift; sourceTree = "<group>"; };
 		E3411F37FC05B72B39D6837A /* LegacyConfigImporter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyConfigImporter.swift; sourceTree = "<group>"; };
 		E41BB23D0A2A7A253D962D95 /* PermissionHistory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PermissionHistory.swift; sourceTree = "<group>"; };
@@ -166,6 +214,7 @@
 			children = (
 				1817BFB6A97FB8FB63676E39 /* ZWGCore */,
 				BCD519B8708A9E8ED6A6CFEB /* zWGestures */,
+				3CEC0468401FC227C8D3BDF4 /* zWGesturesFinder */,
 				88DFCD2DF1301AF6B4739325 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -176,6 +225,17 @@
 				3B6F47DF0770B09D4EA4D288 /* Sources */,
 			);
 			path = ZWGCore;
+			sourceTree = "<group>";
+		};
+		1C93F406CD2B794A6E2A7B3C /* FinderMenu */ = {
+			isa = PBXGroup;
+			children = (
+				4E32CA422401A627EF309911 /* FinderActionPlanner.swift */,
+				19C8E5E48E1E7FA58D80B215 /* FinderMenuConfig.swift */,
+				A0BA4285938B98D6B85D615D /* FinderMenuPresentation.swift */,
+				DC13315F448C2502E3AAA4CD /* FinderMenuSettingsModel.swift */,
+			);
+			path = FinderMenu;
 			sourceTree = "<group>";
 		};
 		27F7F6D1D29A9A41955BB727 /* Resources */ = {
@@ -196,6 +256,14 @@
 			path = Sources;
 			sourceTree = "<group>";
 		};
+		3CEC0468401FC227C8D3BDF4 /* zWGesturesFinder */ = {
+			isa = PBXGroup;
+			children = (
+				310495C624FB1C4F5330B5B0 /* FinderSyncExtension.swift */,
+			);
+			path = zWGesturesFinder;
+			sourceTree = "<group>";
+		};
 		495AE27E85CE4E7F86A9C20B /* Target */ = {
 			isa = PBXGroup;
 			children = (
@@ -214,6 +282,17 @@
 				33C1BA84D3B9B4291F226CC4 /* StrokeStructure.swift */,
 			);
 			path = Recog;
+			sourceTree = "<group>";
+		};
+		699801FB391348465CDC4E0A /* Finder */ = {
+			isa = PBXGroup;
+			children = (
+				62A941B29CBD78FD5B5F32AF /* FinderActionRunner.swift */,
+				257E1650E792497DFA469CA5 /* FinderAppCatalog.swift */,
+				70871961FBC4C9B6D41D6BC3 /* FinderExtensionController.swift */,
+				6FA3DA24B633D69D9EAF2419 /* FinderMenuBridge.swift */,
+			);
+			path = Finder;
 			sourceTree = "<group>";
 		};
 		6F63765F53F4AF7D32167E14 /* Input */ = {
@@ -296,6 +375,7 @@
 			isa = PBXGroup;
 			children = (
 				0DE58556186EDEF3072856D2 /* zWGestures.app */,
+				B80F6F094D8FFE9CD8497B72 /* zWGesturesFinder.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -314,6 +394,7 @@
 				3381CA578E424AE9B72DA30F /* AddAppTargetSheet.swift */,
 				91F75EFA3ED12D76C1FDEC55 /* CommandSectionView.swift */,
 				CC9064449516F65A9510DD1E /* DebugHUDWindow.swift */,
+				7B061768B150DDE56EECBCA9 /* FinderMenuPane.swift */,
 				2108BDB4F7EC5DACCFBE36D5 /* GestureEditorSheet.swift */,
 				B940BA59992E1C557CEF9EE7 /* KeyCaptureView.swift */,
 				4230562FD31D09A980A24E4F /* PreferencesPane.swift */,
@@ -345,10 +426,9 @@
 			children = (
 				DBF38484725B4ADF86295678 /* Action */,
 				7E67A3B3A770FB88955389BC /* App */,
-				D67E16AF35233820F28F5C7D /* Config */,
+				699801FB391348465CDC4E0A /* Finder */,
 				79F96F3E14D2C460ABC09B83 /* Input */,
 				BCD7E238C8871C4F93ED5241 /* Overlay */,
-				C5BAE327C43C1BFFFE722BBE /* Recog */,
 				27F7F6D1D29A9A41955BB727 /* Resources */,
 				495AE27E85CE4E7F86A9C20B /* Target */,
 				B347625EA2E78D2855919D1A /* UI */,
@@ -370,20 +450,6 @@
 				A38CA6EDB26507227D534765 /* L10n.swift */,
 			);
 			path = Localization;
-			sourceTree = "<group>";
-		};
-		C5BAE327C43C1BFFFE722BBE /* Recog */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Recog;
-			sourceTree = "<group>";
-		};
-		D67E16AF35233820F28F5C7D /* Config */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			path = Config;
 			sourceTree = "<group>";
 		};
 		DBF38484725B4ADF86295678 /* Action */ = {
@@ -418,6 +484,7 @@
 			children = (
 				782AF96029B0E18286914E04 /* Action */,
 				77DF59B90DADCDB32789A412 /* Config */,
+				1C93F406CD2B794A6E2A7B3C /* FinderMenu */,
 				6F63765F53F4AF7D32167E14 /* Input */,
 				BF4263E3FE7A4FA9E0C09BE5 /* Localization */,
 				87D8FB3F2185EF3110FAD515 /* Overlay */,
@@ -436,16 +503,35 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		739AFD2438AC165E27484468 /* zWGesturesFinder */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B2F9657FCD80C692DE8D3066 /* Build configuration list for PBXNativeTarget "zWGesturesFinder" */;
+			buildPhases = (
+				E9F07F4E40006FBD9B696E99 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = zWGesturesFinder;
+			packageProductDependencies = (
+			);
+			productName = zWGesturesFinder;
+			productReference = B80F6F094D8FFE9CD8497B72 /* zWGesturesFinder.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		9D71407E2FD602187EC2A972 /* zWGestures */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 03BB04F583A780CD2CA17320 /* Build configuration list for PBXNativeTarget "zWGestures" */;
 			buildPhases = (
 				710AE20A8BD0CB8C8D95F376 /* Sources */,
 				46165CC1986297B384DD0200 /* Resources */,
+				88E19FA7EE27309CCA0C3B67 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				3A96855B9913ED96F4BBF94D /* PBXTargetDependency */,
 			);
 			name = zWGestures;
 			packageProductDependencies = (
@@ -463,6 +549,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 2660;
 				TargetAttributes = {
+					739AFD2438AC165E27484468 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
 					9D71407E2FD602187EC2A972 = {
 						DevelopmentTeam = "";
 						ProvisioningStyle = Manual;
@@ -484,6 +574,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				739AFD2438AC165E27484468 /* zWGesturesFinder */,
 				9D71407E2FD602187EC2A972 /* zWGestures */,
 			);
 		};
@@ -522,6 +613,15 @@
 				49CAE6454474546D40CD74E1 /* EventTapController.swift in Sources */,
 				5BC87531008908312DD2C1EF /* EventTapHealthPolicy.swift in Sources */,
 				A357BBF22FFA1BA6552F81C2 /* EventTapMask.swift in Sources */,
+				23AD099B33DE3B5CE4C27644 /* FinderActionPlanner.swift in Sources */,
+				60A5B5965D0A28388A89A01A /* FinderActionRunner.swift in Sources */,
+				239CF253B1150A359A6BA5D3 /* FinderAppCatalog.swift in Sources */,
+				4626441E99BAA6F000FA7B50 /* FinderExtensionController.swift in Sources */,
+				B3EB3CD32173794C89C6E112 /* FinderMenuBridge.swift in Sources */,
+				5E543BEFFE3FD8F5A51E4B27 /* FinderMenuConfig.swift in Sources */,
+				C28B91E90B19090AB7379806 /* FinderMenuPane.swift in Sources */,
+				91B854AC9BDD890682D84A07 /* FinderMenuPresentation.swift in Sources */,
+				B0383DC9A237A415721DAC2F /* FinderMenuSettingsModel.swift in Sources */,
 				8BB1D3773C46133ECCFD8099 /* GestureEditorModel.swift in Sources */,
 				A1EAC0817279C44D9055EDE0 /* GestureEditorSheet.swift in Sources */,
 				ADD55155908459B4AC4869B8 /* GestureIndex.swift in Sources */,
@@ -580,7 +680,25 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E9F07F4E40006FBD9B696E99 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				78B6EF856379EBF2768C15E4 /* FinderActionPlanner.swift in Sources */,
+				4E68052570F254034CE712B9 /* FinderMenuConfig.swift in Sources */,
+				2EAF5BC1F249FA16FC74D2A9 /* FinderSyncExtension.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		3A96855B9913ED96F4BBF94D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 739AFD2438AC165E27484468 /* zWGesturesFinder */;
+			targetProxy = 3BEB5CC15E626308055D5A50 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		FB5E8F67BB7139EE8194D6FE /* InfoPlist.strings */ = {
@@ -762,6 +880,24 @@
 			};
 			name = Release;
 		};
+		CADA8BE08B7DAA9D9EF95D4A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = zWGesturesFinder/zWGesturesFinder.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = zWGesturesFinder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.zilongyang.zwgestures.FinderSync;
+				PRODUCT_NAME = zWGesturesFinder;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+			};
+			name = Release;
+		};
 		D017D65D52079C6778863A06 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -779,6 +915,24 @@
 			};
 			name = Release;
 		};
+		FB14C659446FB014BE822890 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = zWGesturesFinder/zWGesturesFinder.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				INFOPLIST_FILE = zWGesturesFinder/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.zilongyang.zwgestures.FinderSync;
+				PRODUCT_NAME = zWGesturesFinder;
+				SDKROOT = macosx;
+				SWIFT_STRICT_CONCURRENCY = complete;
+			};
+			name = Debug;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -787,6 +941,15 @@
 			buildConfigurations = (
 				4C6C893D91A61997821CE745 /* Debug */,
 				D017D65D52079C6778863A06 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		B2F9657FCD80C692DE8D3066 /* Build configuration list for PBXNativeTarget "zWGesturesFinder" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FB14C659446FB014BE822890 /* Debug */,
+				CADA8BE08B7DAA9D9EF95D4A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
